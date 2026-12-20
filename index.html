@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ENT کلینیک" />
+  <meta name="theme-color" content="#0F2540" />
+  <title>پیگیری بیماران ENT</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230F2540'/%3E%3Cpath d='M25 68V32h8l17 22 17-22h8v36h-8V45L50 66 33 45v23z' fill='%23C59B43'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230F2540'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='64' fill='%23C59B43'%3EENT%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F2540;
+      --navy-light: #1B3B63;
+      --gold: #C59B43;
+      --gold-soft: #FBF6EA;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --muted: #64748B;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --warn: #D97706;
+      --warn-soft: #FFFBEB;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 37, 64, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .ltr { direction: ltr; text-align: left; }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--navy);
+      color: #fff;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 12px rgba(15, 37, 64, 0.18);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(197, 155, 67, 0.16);
+      border: 1px solid rgba(197, 155, 67, 0.55);
+      color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; letter-spacing: 0.5px;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.25; }
+    .brand-sub { font-size: 11px; color: rgba(255,255,255,0.68); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: none; color: #fff;
+      width: 36px; height: 36px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.2); }
+    .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Container */
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px calc(86px + var(--safe-bottom));
+    }
+
+    /* Setup / Login Screen */
+    .setup-wrap {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, var(--navy) 0%, #19375C 100%);
+    }
+    .setup-card {
+      width: 100%; max-width: 440px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.28);
+    }
+    .setup-logo {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: var(--navy); color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; margin: 0 auto 14px;
+      border: 2px solid var(--gold);
+    }
+    .setup-card h1 { margin: 0 0 6px; font-size: 19px; text-align: center; color: var(--navy); }
+    .setup-card p { margin: 0 0 20px; font-size: 13px; text-align: center; color: var(--muted); }
+
+    /* Form Controls */
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block; font-size: 12.5px; font-weight: 600;
+      color: var(--navy); margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(15, 37, 64, 0.08);
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-soft { background: #EDF2F7; color: var(--navy); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+    .btn-full { width: 100%; }
+
+    /* Offline Queue Banner */
+    .queue-banner {
+      background: var(--warn-soft);
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px;
+    }
+
+    /* Search & Filter Bar */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--navy); }
+    .search-icon {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+
+    .chips-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12.5px; font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Patient Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    .p-card {
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+      position: relative;
+    }
+    .p-card:hover { border-color: #CBD5E1; }
+    .p-card:active { transform: scale(0.99); }
+    .p-card.urgent { border-right: 4px solid var(--danger); }
+    .p-card.warn { border-right: 4px solid var(--warn); }
+
+    .p-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .p-name { font-weight: 700; font-size: 15.5px; color: var(--navy); }
+    .p-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .p-proc {
+      font-size: 12.5px; color: var(--text); font-weight: 500;
+      background: #F8FAFC; border: 1px solid #EEF2F6;
+      padding: 5px 9px; border-radius: 8px; margin: 7px 0;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 7px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .b-navy { background: #EBF1F8; color: var(--navy); }
+    .b-gold { background: var(--gold-soft); color: #926D21; border: 1px solid #F1DFB6; }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-warn { background: var(--warn-soft); color: #B45309; }
+    .b-success { background: var(--success-soft); color: var(--success); }
+    .b-gray { background: #F1F5F9; color: #475569; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px; box-shadow: var(--shadow); cursor: pointer;
+    }
+    .kpi-num { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .kpi.kpi-warn .kpi-num { color: var(--warn); }
+    .kpi.kpi-danger .kpi-num { color: var(--danger); }
+    .kpi.kpi-gold .kpi-num { color: #9A7422; }
+
+    /* AI Toolbar */
+    .ai-box {
+      background: linear-gradient(135deg, #0F2540 0%, #1B3B63 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .ai-box-title {
+      font-size: 12.5px; font-weight: 600; color: #F5E1B0;
+      margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .ai-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ai-btn {
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; border-radius: 11px; padding: 10px 10px;
+      font-weight: 600; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .ai-btn:active { transform: scale(0.97); }
+    .ai-btn.recording {
+      background: var(--danger); border-color: #FCA5A5;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    .ai-transcript {
+      margin-top: 9px; padding: 8px 10px;
+      background: rgba(0,0,0,0.22); border-radius: 9px;
+      font-size: 12px; color: #E2E8F0; line-height: 1.5;
+    }
+
+    /* Multi-select Procedure Picker */
+    .proc-selected {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px;
+    }
+    .proc-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--navy); color: #fff;
+      padding: 4px 9px; border-radius: 8px; font-size: 12px;
+    }
+    .proc-tag button {
+      background: none; border: none; color: #F5E1B0; cursor: pointer;
+      padding: 0; font-size: 15px; line-height: 1;
+    }
+
+    /* Date Input with Picker Button */
+    .date-row { display: flex; gap: 6px; }
+    .date-row input { flex: 1; direction: ltr; text-align: center; }
+
+    /* Detail Tabs */
+    .subtabs {
+      display: flex; gap: 6px; border-bottom: 1.5px solid var(--border);
+      margin: 12px 0; padding-bottom: 8px; overflow-x: auto;
+    }
+    .subtab {
+      padding: 6px 12px; border-radius: 9px; border: none;
+      background: transparent; color: var(--muted); font-weight: 600; font-size: 13px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .subtab.active { background: var(--navy); color: #fff; }
+
+    .info-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 7px 0; border-bottom: 1px dashed #EDF2F7; font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-k { color: var(--muted); flex-shrink: 0; }
+    .info-v { font-weight: 500; text-align: left; word-break: break-word; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 -2px 14px rgba(15, 37, 64, 0.06);
+    }
+    .nav-item {
+      flex: 1; max-width: 120px;
+      background: none; border: none;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 4px 2px; cursor: pointer;
+    }
+    .nav-item.active { color: var(--navy); }
+    .nav-item.active svg { stroke: var(--navy); }
+    .nav-fab {
+      background: var(--navy); color: #fff;
+      width: 46px; height: 46px; border-radius: 15px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 5px 15px rgba(15, 37, 64, 0.32);
+      border: 2px solid var(--gold);
+      margin-top: -16px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 37, 64, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal {
+      width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + var(--safe-bottom));
+      box-shadow: 0 -10px 35px rgba(0,0,0,0.22);
+    }
+    @media (min-width: 640px) {
+      .modal { border-radius: 20px; padding: 20px; }
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; color: var(--navy); }
+    .close-x {
+      background: #F1F5F9; border: none; width: 32px; height: 32px;
+      border-radius: 9px; font-size: 18px; cursor: pointer; color: var(--text);
+    }
+
+    /* Jalali Calendar Modal */
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+    }
+    .cal-dow { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      padding: 8px 0; border-radius: 9px; border: none;
+      background: transparent; cursor: pointer; font-weight: 500;
+    }
+    .cal-day:hover { background: #EDF2F7; }
+    .cal-day.today { border: 1.5px solid var(--gold); color: var(--navy); font-weight: 700; }
+    .cal-day.selected { background: var(--navy); color: #fff; font-weight: 700; }
+    .cal-presets {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+
+    /* Toast & Loading */
+    .toast {
+      position: fixed; top: calc(68px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      z-index: 200; background: var(--navy); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.22);
+      max-width: 92vw; text-align: center;
+      border: 1px solid rgba(197, 155, 67, 0.5);
+    }
+    .toast.err { background: var(--danger); border-color: #FCA5A5; }
+    .toast.ok { background: var(--success); border-color: #6EE7B7; }
+
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 180;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(2px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      color: var(--navy); font-weight: 600;
+    }
+    .spinner {
+      width: 34px; height: 34px;
+      border: 3.5px solid #E2E8F0; border-top-color: var(--navy);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+
+    .doc-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: #F8FAFC; border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 8px;
+    }
+    .empty-state {
+      text-align: center; padding: 34px 16px; color: var(--muted); font-size: 13.5px;
+    }
+    .stat-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .stat-table th, .stat-table td {
+      padding: 8px 6px; border-bottom: 1px solid #EDF2F7; text-align: right;
+    }
+    .stat-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .stat-table td:last-child, .stat-table th:last-child { text-align: left; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">در حال همگام‌سازی...</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Setup / Login Screen -->
+  <div id="setupView" class="setup-wrap hidden">
+    <div class="setup-card">
+      <div class="setup-logo">ENT</div>
+      <h1>پیگیری بیماران درمانگاه و اتاق عمل</h1>
+      <p>اطلاعات اتصال فقط روی همین دستگاه ذخیره می‌شود و در هیچ سرور عمومی قرار نمی‌گیرد.</p>
+      <div class="field">
+        <label>آدرس Web App (لینک Apps Script گوگل شیت)</label>
+        <input id="setupUrl" class="ltr" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label>رمز شخصی ورود (APP_PIN)</label>
+        <input id="setupPin" class="ltr" type="password" placeholder="رمزی که در Code.gs گذاشتید" />
+      </div>
+      <button id="setupSaveBtn" class="btn btn-primary btn-full" onclick="connectAndLoad()">اتصال و ورود به سامانه</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ENT</div>
+        <div>
+          <div class="brand-title">پیگیری بیماران ENT</div>
+          <div id="syncSubtitle" class="brand-sub">آماده</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" class="icon-btn" title="به‌روزرسانی از گوگل شیت" onclick="syncFromServer(true)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="icon-btn" title="تنظیمات اتصال" onclick="openSettingsModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Offline Queue Banner -->
+      <div id="offlineQueueBanner" class="queue-banner hidden">
+        <span id="offlineQueueText">موردی در صف ارسال آفلاین است.</span>
+        <button class="btn btn-sm btn-primary" onclick="flushOfflineQueue()">ارسال الان</button>
+      </div>
+
+      <!-- TAB 1: PATIENTS LIST -->
+      <section id="viewPatients">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="searchInput" type="search" placeholder="جست‌وجوی نام، کد ملی، شماره تماس، عمل یا تشخیص..." oninput="renderPatients()" />
+        </div>
+
+        <div class="chips-row" id="filterChips">
+          <button class="chip active" data-filter="all" onclick="setFilter('all')">همه</button>
+          <button class="chip" data-filter="overdue" onclick="setFilter('overdue')">پیگیری امروز / عقب‌افتاده</button>
+          <button class="chip" data-filter="patho" onclick="setFilter('patho')">منتظر جواب پاتولوژی</button>
+          <button class="chip" data-filter="waiting_or" onclick="setFilter('waiting_or')">در انتظار / نوبت عمل</button>
+          <button class="chip" data-filter="cancelled" onclick="setFilter('cancelled')">کنسل / فوری</button>
+        </div>
+
+        <div class="field" style="margin-bottom: 12px;">
+          <select id="locationFilter" onchange="renderPatients()">
+            <option value="">همه مراکز (فیلتر محل ویزیت)</option>
+          </select>
+        </div>
+
+        <div id="patientsList"></div>
+      </section>
+
+      <!-- TAB 2: PATIENT DETAIL -->
+      <section id="viewDetail" class="hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <button class="btn btn-sm btn-outline" onclick="showView('patients')">← بازگشت به لیست</button>
+          <div style="display:flex; gap:6px;">
+            <a id="detailCallBtn" class="btn btn-sm btn-success hidden" href="#">تماس</a>
+            <button class="btn btn-sm btn-primary" onclick="editCurrentPatient()">ویرایش پرونده</button>
+          </div>
+        </div>
+        <div id="detailContent"></div>
+      </section>
+
+      <!-- TAB 3: PATIENT FORM (NEW / EDIT) -->
+      <section id="viewPatientForm" class="hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h2 id="patientFormTitle" style="margin:0; font-size:17px; color:var(--navy);">ثبت بیمار جدید</h2>
+          <button class="btn btn-sm btn-outline" onclick="cancelPatientForm()">انصراف</button>
+        </div>
+
+        <!-- AI Assistant Box -->
+        <div class="ai-box">
+          <div class="ai-box-title">
+            <span>دستیار هوشمند پر کردن فرم</span>
+            <span id="pfRecTimer" style="font-family:monospace; font-size:12px;"></span>
+          </div>
+          <div class="ai-btns">
+            <button id="pfVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('patient')">
+              🎙️ <span>ثبت صوتی هوشمند</span>
+            </button>
+            <button type="button" class="ai-btn" onclick="openAiScanModal('patient')">
+              📷 <span>اسکن مدرک / پاتولوژی</span>
+            </button>
+          </div>
+          <div id="pfTranscript" class="ai-transcript hidden"></div>
+        </div>
+
+        <div class="card">
+          <input type="hidden" id="pf_patientId" />
+          <input type="hidden" id="pf_docs" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label>نام و نام خانوادگی *</label>
+              <input id="pf_name" type="text" placeholder="نام کامل بیمار" />
+            </div>
+            <div class="field">
+              <label>محل ویزیت</label>
+              <select id="pf_location"></select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>تاریخ ویزیت (شمسی)</label>
+              <div class="date-row">
+                <input id="pf_visitDate" type="text" placeholder="1405/09/29" />
+                <button type="button" class="btn btn-sm btn-soft" onclick="openCal('pf_visitDate')">📅</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>سن</label>
+              <input id="pf_age" type="number" inputmode="numeric" placeholder="مثلاً 45" />
+            </div>
+            <div class="field">
+              <label>جنس</label>
+              <select id="pf_gender"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>شماره تماس</label>
+              <input id="pf_phone" class="ltr" type="tel" inputmode="tel" placeholder="0912..." />
+            </div>
+            <div class="field">
+              <label>کد ملی / شماره پرونده</label>
+              <input id="pf_nationalId" class="ltr" type="text" inputmode="numeric" placeholder="با حفظ صفر اول" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>حیطه تخصصی</label>
+              <select id="pf_specialty"></select>
+            </div>
+            <div class="field">
+              <label>رزیدنت مسئول</label>
+              <select id="pf_resident"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>شرح حال مختصر / تشخیص</label>
+            <textarea id="pf_history" placeholder="شکایت اصلی، مدت علائم، تشخیص اولیه..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>عمل اول / پیشنهادی (انتخاب چندتایی ممکن است)</label>
+            <div id="pf_procTags" class="proc-selected"></div>
+            <div style="display:flex; gap:6px;">
+              <select id="pf_procSelect" onchange="addProcFromSelect('pf')" style="flex:1;"></select>
+              <button type="button" class="btn btn-sm btn-soft" onclick="addCustomProc('pf')">+ دستی</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>وضعیت پرونده و عمل</label>
+              <select id="pf_status"></select>
+            </div>
+            <div class="field">
+              <label>اقدام بعدی / پیگیری</label>
+              <select id="pf_nextAction"></select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>تاریخ پیگیری بعدی</label>
+              <div class="date-row">
+                <input id="pf_nextFollowupDate" type="text" placeholder="انتخاب از تقویم" />
+                <button type="button" class="btn btn-sm btn-soft" onclick="openCal('pf_nextFollowupDate')">📅</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>تاریخ عمل اول (شمسی)</label>
+              <div class="date-row">
+                <input id="pf_surgeryDate" type="text" placeholder="در صورت تعیین/انجام" />
+                <button type="button" class="btn btn-sm btn-soft" onclick="openCal('pf_surgeryDate')">📅</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>یافته‌های عمل اول</label>
+            <textarea id="pf_findings" placeholder="یافته‌های مهم حین عمل..."></textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>وضعیت پاتولوژی عمل اول</label>
+              <select id="pf_pathologyStatus"></select>
+            </div>
+            <div class="field">
+              <label>پاتولوژی عمل اول</label>
+              <input id="pf_pathologyResult" type="text" placeholder="خلاصه جواب پاتولوژی" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>یادداشت شخصی</label>
+            <textarea id="pf_notes" placeholder="نکات کلیدی برای ویزیت بعدی..."></textarea>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" onclick="submitPatientForm()">ذخیره در گوگل شیت</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: DASHBOARD -->
+      <section id="viewDashboard" class="hidden">
+        <div id="dashboardContent"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-nav="patients" onclick="showView('patients')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>بیماران</span>
+      </button>
+      <button class="nav-item" data-nav="new" onclick="openNewPatientForm()" aria-label="ثبت بیمار جدید">
+        <div class="nav-fab">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <span style="margin-top:2px;">بیمار جدید</span>
+      </button>
+      <button class="nav-item" data-nav="dashboard" onclick="showView('dashboard')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>داشبورد</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Followup -->
+  <div id="modalFollowup" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="mfTitle">ثبت فالوآپ جدید</h3>
+        <button class="close-x" onclick="closeModal('modalFollowup')">×</button>
+      </div>
+      <div class="ai-box" style="padding:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <button id="mfVoiceBtn" type="button" class="ai-btn" style="flex:1;" onclick="toggleVoice('followup')">
+            🎙️ <span>ثبت صوتی فالوآپ</span>
+          </button>
+          <span id="mfRecTimer" style="font-family:monospace; font-size:12px;"></span>
+        </div>
+        <div id="mfTranscript" class="ai-transcript hidden"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>تاریخ فالوآپ (شمسی)</label>
+          <div class="date-row">
+            <input id="mf_date" type="text" />
+            <button type="button" class="btn btn-sm btn-soft" onclick="openCal('mf_date')">📅</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>علت فالوآپ</label>
+          <select id="mf_reason"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>یافته‌های معاینه / پاسخ به درمان</label>
+        <textarea id="mf_exam"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>نتیجه / تصمیم درمانی</label>
+          <select id="mf_outcome"></select>
+        </div>
+        <div class="field">
+          <label>پزشک / رزیدنت ویزیت‌کننده</label>
+          <select id="mf_doctor"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>تاریخ فالوآپ بعدی (به‌روزرسانی خودکار تب اصلی)</label>
+        <div class="date-row">
+          <input id="mf_nextDate" type="text" placeholder="در صورت نیاز به پیگیری بعدی" />
+          <button type="button" class="btn btn-sm btn-soft" onclick="openCal('mf_nextDate')">📅</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>یادداشت</label>
+        <input id="mf_notes" type="text" />
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitFollowup()">ثبت فالوآپ</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Repeat Surgery -->
+  <div id="modalSurgery" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="msTitle">ثبت عمل مجدد (دوم به بعد)</h3>
+        <button class="close-x" onclick="closeModal('modalSurgery')">×</button>
+      </div>
+      <div class="ai-box" style="padding:10px;">
+        <div class="ai-btns">
+          <button id="msVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('surgery')">
+            🎙️ <span>ثبت صوتی عمل</span>
+          </button>
+          <button type="button" class="ai-btn" onclick="openAiScanModal('surgery')">
+            📷 <span>اسکن پاتولوژی</span>
+          </button>
+        </div>
+        <div id="msRecTimer" style="font-family:monospace; font-size:12px; margin-top:4px; text-align:center;"></div>
+        <div id="msTranscript" class="ai-transcript hidden"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>تاریخ عمل (شمسی)</label>
+          <div class="date-row">
+            <input id="ms_date" type="text" />
+            <button type="button" class="btn btn-sm btn-soft" onclick="openCal('ms_date')">📅</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>وضعیت نوبت عمل</label>
+          <select id="ms_status"></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>حیطه تخصصی</label>
+          <select id="ms_specialty"></select>
+        </div>
+        <div class="field">
+          <label>رزیدنت مسئول</label>
+          <select id="ms_resident"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>عمل / اعمال انجام‌شده</label>
+        <div id="ms_procTags" class="proc-selected"></div>
+        <div style="display:flex; gap:6px;">
+          <select id="ms_procSelect" onchange="addProcFromSelect('ms')" style="flex:1;"></select>
+          <button type="button" class="btn btn-sm btn-soft" onclick="addCustomProc('ms')">+ دستی</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>یافته‌های حین عمل</label>
+        <textarea id="ms_findings"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>وضعیت پاتولوژی</label>
+          <select id="ms_pathoStatus"></select>
+        </div>
+        <div class="field">
+          <label>نتیجه پاتولوژی / نمونه</label>
+          <input id="ms_pathoResult" type="text" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>تصمیم / مرحله بعدی</label>
+          <select id="ms_nextStep"></select>
+        </div>
+        <div class="field">
+          <label>عوارض / یادداشت عمل</label>
+          <input id="ms_notes" type="text" />
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitSurgery()">ثبت عمل مجدد</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Photo Upload / AI Document Scan -->
+  <div id="modalPhoto" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="mpTitle">افزودن مدرک یا اسکن هوشمند</h3>
+        <button class="close-x" onclick="closeModal('modalPhoto')">×</button>
+      </div>
+      <div class="field">
+        <label>برچسب مدرک</label>
+        <select id="mp_tag">
+          <option value="پاتولوژی">پاتولوژی</option>
+          <option value="تصویربرداری (CT/MRI)">تصویربرداری (CT/MRI)</option>
+          <option value="لارنگوسکوپی / استروبوسکوپی">لارنگوسکوپی / استروبوسکوپی</option>
+          <option value="گزارش عمل">گزارش عمل</option>
+          <option value="قبل / بعد عمل">قبل / بعد عمل</option>
+          <option value="سایر">سایر</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('cameraInput').click()">📷 گرفتن عکس با دوربین</button>
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('galleryInput').click()">🖼️ انتخاب از گالری</button>
+      </div>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelected(event)" />
+      <input id="galleryInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+
+      <div id="mpPreviewWrap" class="hidden" style="margin-bottom:12px; text-align:center;">
+        <img id="mpPreviewImg" alt="پیش‌نمایش" style="max-width:100%; max-height:240px; border-radius:11px; border:1px solid var(--border);" />
+        <div id="mpSizeInfo" style="font-size:11.5px; color:var(--muted); margin-top:4px;"></div>
+      </div>
+
+      <div id="mpActions" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <button id="mpScanBtn" type="button" class="btn btn-gold btn-full" onclick="runAiScanAndMaybeUpload()">✨ استخراج متن با هوش مصنوعی (و پر کردن فرم)</button>
+        <button id="mpUploadOnlyBtn" type="button" class="btn btn-primary btn-full" onclick="uploadPhotoOnly()">☁️ ذخیره مستقیم در پوشه درایو بیمار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Jalali Date Picker -->
+  <div id="modalCal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3>انتخاب تاریخ شمسی</h3>
+        <button class="close-x" onclick="closeModal('modalCal')">×</button>
+      </div>
+      <div class="cal-presets">
+        <button type="button" class="btn btn-sm btn-soft" onclick="pickPresetDays(0)">امروز</button>
+        <button type="button" class="btn btn-sm btn-soft" onclick="pickPresetDays(7)">۱ هفته بعد</button>
+        <button type="button" class="btn btn-sm btn-soft" onclick="pickPresetDays(14)">۲ هفته بعد</button>
+        <button type="button" class="btn btn-sm btn-soft" onclick="pickPresetDays(30)">۱ ماه بعد</button>
+        <button type="button" class="btn btn-sm btn-soft" onclick="pickPresetDays(90)">۳ ماه بعد</button>
+      </div>
+      <div class="cal-head">
+        <button type="button" class="btn btn-sm btn-outline" onclick="shiftCalMonth(-1)">‹ ماه قبل</button>
+        <strong id="calMonthLabel" style="color:var(--navy);"></strong>
+        <button type="button" class="btn btn-sm btn-outline" onclick="shiftCalMonth(1)">ماه بعد ›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:12px; display:flex; justify-content:space-between;">
+        <button type="button" class="btn btn-sm btn-outline" onclick="clearCalTarget()">پاک کردن تاریخ</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="closeModal('modalCal')">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div id="modalSettings" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تنظیمات اتصال</h3>
+        <button class="close-x" onclick="closeModal('modalSettings')">×</button>
+      </div>
+      <div class="field">
+        <label>آدرس Web App (Apps Script)</label>
+        <input id="set_url" class="ltr" type="url" />
+      </div>
+      <div class="field">
+        <label>رمز ورود شخصی (APP_PIN)</label>
+        <input id="set_pin" class="ltr" type="password" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveSettings()">ذخیره و اتصال مجدد</button>
+        <button class="btn btn-outline" onclick="logoutApp()">خروج</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// =========================================================================
+// 1. دقیق‌ترین الگوریتم تبدیل تقویم میلادی <-> شمسی (بدون وابستگی خارجی)
+// =========================================================================
+const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const JALALI_DOW = ['ش','ی','د','س','چ','پ','ج'];
+
+function div(a, b) { return ~~(a / b); }
+function mod(a, b) { return a - ~~(a / b) * b; }
+
+function jalCal(jy) {
+  const breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+  const bl = breaks.length;
+  const gy = jy + 621;
+  let leapJ = -14, jp = breaks[0], jm, jump, leap, n, i;
+  for (i = 1; i < bl; i++) {
+    jm = breaks[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap, gy, march };
+}
+
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+        + div(153 * mod(gm + 9, 12) + 2, 5)
+        + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy, gm, gd };
+}
+
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy);
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+
+function d2j(jdn) {
+  const gy = d2g(jdn).gy;
+  let jy = gy - 621;
+  const r = jalCal(jy);
+  const jdn1f = g2d(gy, 3, r.march);
+  let k = jdn - jdn1f, jm, jd;
+  if (k >= 0) {
+    if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy, jm, jd }; }
+    k -= 186;
+  } else {
+    jy -= 1; k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
+  return { jy, jm, jd };
+}
+
+function toJalali(dateObj) {
+  const d = dateObj || new Date();
+  return d2j(g2d(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+}
+
+function jalaliMonthLength(jy, jm) {
+  if (jm <= 6) return 31;
+  if (jm <= 11) return 30;
+  return jalCal(jy).leap === 0 ? 30 : 29;
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function formatJalali(j, sep) {
+  const s = sep || STATE.dateSep || '-';
+  return `${j.jy}${s}${pad2(j.jm)}${s}${pad2(j.jd)}`;
+}
+
+function todayJalaliStr() {
+  return formatJalali(toJalali(new Date()));
+}
+
+function normalizeDateForCompare(str) {
+  if (!str) return '';
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  let s = String(str).trim().replace(/[۰-۹]/g, c => fa.indexOf(c));
+  const m = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+  if (!m) return '';
+  return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+}
+
+// =========================================================================
+// 2. وضعیت اپلیکیشن و حافظه محلی
+// =========================================================================
+const STORAGE_KEYS = {
+  URL: 'ent_webapp_url_v1',
+  PIN: 'ent_webapp_pin_v1',
+  CACHE: 'ent_webapp_cache_v1',
+  QUEUE: 'ent_webapp_queue_v1'
+};
+
+const STATE = {
+  url: localStorage.getItem(STORAGE_KEYS.URL) || '',
+  pin: localStorage.getItem(STORAGE_KEYS.PIN) || '',
+  dateSep: '-',
+  lists: {},
+  patients: [],
+  surgeries: [],
+  followups: [],
+  filter: 'all',
+  currentPatientId: null,
+  detailTab: 'info',
+  pfProcedures: [],
+  msProcedures: [],
+  calTargetId: null,
+  calYear: 1405,
+  calMonth: 9,
+  photoContext: 'detail', // 'detail' | 'patient' | 'surgery'
+  photoBase64: null,
+  photoMime: 'image/jpeg',
+  mediaRecorder: null,
+  audioChunks: [],
+  recMode: null,
+  recInterval: null,
+  recSeconds: 0
+};
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (type ? ' ' + type : '');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add('hidden'), 3400);
+}
+
+function setLoading(show, text) {
+  const el = document.getElementById('loadingOverlay');
+  if (text) document.getElementById('loadingText').textContent = text;
+  el.classList.toggle('hidden', !show);
+}
+
+// =========================================================================
+// 3. ارتباط با سرور Apps Script (بدون خطای CORS)
+// =========================================================================
+async function apiCall(action, data) {
+  if (!STATE.url || !STATE.pin) throw new Error('تنظیمات اتصال کامل نیست.');
+  const resp = await fetch(STATE.url, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ pin: STATE.pin, action, data: data || {} })
+  });
+  const txt = await resp.text();
+  let json;
+  try {
+    json = JSON.parse(txt);
+  } catch (e) {
+    throw new Error('پاسخ نامعتبر از گوگل شیت. مطمئن شوید لینک Web App و دسترسی Anyone درست تنظیم شده است.');
+  }
+  if (!json.ok) throw new Error(json.error || 'خطای نامشخص در سرور');
+  return json;
+}
+
+// صف آفلاین
+function getQueue() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]'); }
+  catch { return []; }
+}
+function saveQueue(q) {
+  localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(q));
+  renderQueueBanner();
+}
+function enqueueOffline(action, data, label) {
+  const q = getQueue();
+  q.push({ id: Date.now(), action, data, label });
+  saveQueue(q);
+}
+function renderQueueBanner() {
+  const q = getQueue();
+  const banner = document.getElementById('offlineQueueBanner');
+  if (!q.length) { banner.classList.add('hidden'); return; }
+  document.getElementById('offlineQueueText').textContent =
+    `${q.length} مورد در حافظه موقت آفلاین منتظر ارسال به گوگل شیت است.`;
+  banner.classList.remove('hidden');
+}
+async function flushOfflineQueue() {
+  const q = getQueue();
+  if (!q.length) return;
+  setLoading(true, 'در حال ارسال موارد صف آفلاین...');
+  const remaining = [];
+  let sent = 0;
+  for (const item of q) {
+    try {
+      await apiCall(item.action, item.data);
+      sent++;
+    } catch (e) {
+      remaining.push(item);
+    }
+  }
+  saveQueue(remaining);
+  setLoading(false);
+  if (sent > 0) {
+    showToast(`${sent} مورد با موفقیت در گوگل شیت ثبت شد.`, 'ok');
+    await syncFromServer(false);
+  }
+  if (remaining.length > 0) {
+    showToast(`${remaining.length} مورد هنوز ارسال نشد (اتصال اینترنت را بررسی کنید).`, 'err');
+  }
+}
+
+// =========================================================================
+// 4. راه‌اندازی و همگام‌سازی
+// =========================================================================
+function applyData(payload) {
+  STATE.lists = payload.lists || {};
+  STATE.patients = payload.patients || [];
+  STATE.surgeries = payload.surgeries || [];
+  STATE.followups = payload.followups || [];
+
+  // تشخیص خودکار جداکننده تاریخ از داده‌های موجود در شیت
+  const sampleDate = STATE.patients.find(p => p.visitDate)?.visitDate || '';
+  if (sampleDate.includes('/')) STATE.dateSep = '/';
+  else if (sampleDate.includes('-')) STATE.dateSep = '-';
+
+  populateAllDropdowns();
+  renderPatients();
+  renderDashboard();
+  if (STATE.currentPatientId && !document.getElementById('viewDetail').classList.contains('hidden')) {
+    renderPatientDetail(STATE.currentPatientId);
+  }
+}
+
+async function syncFromServer(showSpinner) {
+  const btn = document.getElementById('refreshBtn');
+  if (btn) btn.classList.add('spinning');
+  if (showSpinner) setLoading(true, 'در حال دریافت آخرین اطلاعات از گوگل شیت...');
+  try {
+    const res = await apiCall('getAll');
+    localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(res));
+    applyData(res);
+    const nowJ = toJalali(new Date());
+    const t = new Date();
+    document.getElementById('syncSubtitle').textContent =
+      `${STATE.patients.length} بیمار • بروزرسانی ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+    if (showSpinner) showToast('اطلاعات با گوگل شیت همگام شد.', 'ok');
+  } catch (err) {
+    showToast(err.message, 'err');
+    throw err;
+  } finally {
+    if (btn) btn.classList.remove('spinning');
+    if (showSpinner) setLoading(false);
+  }
+}
+
+async function connectAndLoad() {
+  const url = document.getElementById('setupUrl').value.trim();
+  const pin = document.getElementById('setupPin').value.trim();
+  if (!url || !pin) { showToast('لطفاً لینک Web App و رمز ورود را وارد کنید.', 'err'); return; }
+  STATE.url = url;
+  STATE.pin = pin;
+  try {
+    await syncFromServer(true);
+    localStorage.setItem(STORAGE_KEYS.URL, url);
+    localStorage.setItem(STORAGE_KEYS.PIN, pin);
+    document.getElementById('setupView').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    showView('patients');
+  } catch (e) {
+    // خطا قبلاً با toast نمایش داده شده
+  }
+}
+
+function initApp() {
+  renderQueueBanner();
+  if (!STATE.url || !STATE.pin) {
+    document.getElementById('setupView').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('appShell').classList.remove('hidden');
+  const cached = localStorage.getItem(STORAGE_KEYS.CACHE);
+  if (cached) {
+    try {
+      applyData(JSON.parse(cached));
+      document.getElementById('syncSubtitle').textContent = `${STATE.patients.length} بیمار • در حال همگام‌سازی...`;
+    } catch {}
+  }
+  syncFromServer(!cached).catch(() => {});
+}
+
+// =========================================================================
+// 5. پر کردن منوهای کشویی از تب «لیست‌ها»
+// =========================================================================
+function fillSelect(id, items, placeholder) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const cur = el.value;
+  el.innerHTML = `<option value="">${placeholder || '— انتخاب کنید —'}</option>` +
+    (items || []).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+  if (cur && (items || []).includes(cur)) el.value = cur;
+}
+
+function populateAllDropdowns() {
+  const L = STATE.lists;
+  fillSelect('locationFilter', L.locations, 'همه مراکز (فیلتر محل ویزیت)');
+  fillSelect('pf_location', L.locations);
+  fillSelect('pf_gender', L.genders);
+  fillSelect('pf_specialty', L.specialties);
+  fillSelect('pf_resident', L.residents);
+  fillSelect('pf_procSelect', L.procedures, '+ افزودن عمل از لیست...');
+  fillSelect('pf_status', L.statuses);
+  fillSelect('pf_nextAction', L.nextActions);
+  fillSelect('pf_pathologyStatus', L.pathologyStatuses);
+
+  fillSelect('mf_reason', L.followupReasons);
+  fillSelect('mf_outcome', L.followupOutcomes);
+  fillSelect('mf_doctor', L.residents);
+
+  fillSelect('ms_status', L.surgeryStatuses);
+  fillSelect('ms_specialty', L.specialties);
+  fillSelect('ms_resident', L.residents);
+  fillSelect('ms_procSelect', L.procedures, '+ افزودن عمل از لیست...');
+  fillSelect('ms_pathoStatus', L.pathologyStatuses);
+  fillSelect('ms_nextStep', L.surgeryNextSteps);
+}
+
+// =========================================================================
+// 6. مسیریابی بین صفحات
+// =========================================================================
+function showView(view) {
+  ['viewPatients', 'viewDetail', 'viewPatientForm', 'viewDashboard'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+  if (view === 'patients') {
+    document.getElementById('viewPatients').classList.remove('hidden');
+    document.querySelector('[data-nav="patients"]').classList.add('active');
+    renderPatients();
+  } else if (view === 'detail') {
+    document.getElementById('viewDetail').classList.remove('hidden');
+  } else if (view === 'patientForm') {
+    document.getElementById('viewPatientForm').classList.remove('hidden');
+    document.querySelector('[data-nav="new"]').classList.add('active');
+  } else if (view === 'dashboard') {
+    document.getElementById('viewDashboard').classList.remove('hidden');
+    document.querySelector('[data-nav="dashboard"]').classList.add('active');
+    renderDashboard();
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// =========================================================================
+// 7. لیست بیماران و فیلترها
+// =========================================================================
+function isPatientPathoPending(p) {
+  if (p.pathologyStatus === 'پاتو ارسال شد - منتظر جواب') return true;
+  return STATE.surgeries.some(s =>
+    (s.patientId === p.patientId || s.patientName === p.name) &&
+    (s.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' || (!s.pathologyStatus && s.nextStep === 'انتظار جواب پاتولوژی'))
+  );
+}
+
+function isPatientOverdue(p) {
+  const d = normalizeDateForCompare(p.nextFollowupDate);
+  if (!d) return false;
+  if ((p.status || '').includes('ترخیص نهایی') || (p.status || '').includes('انصراف')) return false;
+  return d <= normalizeDateForCompare(todayJalaliStr());
+}
+
+function isPatientUrgent(p) {
+  return (p.status || '').includes('کنسل') || (p.nextAction || '').includes('فوری');
+}
+
+function setFilter(f) {
+  STATE.filter = f;
+  document.querySelectorAll('#filterChips .chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === f);
+  });
+  renderPatients();
+}
+
+function renderPatients() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const loc = document.getElementById('locationFilter').value;
+
+  let list = STATE.patients.slice().reverse(); // جدیدترین‌ها بالا
+  list = list.filter(p => {
+    if (loc && p.location !== loc) return false;
+    if (STATE.filter === 'overdue' && !isPatientOverdue(p)) return false;
+    if (STATE.filter === 'patho' && !isPatientPathoPending(p)) return false;
+    if (STATE.filter === 'waiting_or' && !(p.status === 'در انتظار نوبت اتاق عمل' || p.status === 'نوبت عمل داده شده')) return false;
+    if (STATE.filter === 'cancelled' && !isPatientUrgent(p)) return false;
+    if (q) {
+      const hay = [p.name, p.nationalId, p.phone, p.procedure, p.history, p.patientId, p.resident, p.location].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const wrap = document.getElementById('patientsList');
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty-state">بیماری با این فیلتر پیدا نشد.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(p => {
+    const overdue = isPatientOverdue(p);
+    const patho = isPatientPathoPending(p);
+    const urgent = isPatientUrgent(p);
+    const cls = urgent || overdue ? 'urgent' : (patho ? 'warn' : '');
+
+    return `
+      <div class="card p-card ${cls}" onclick="openPatientDetail('${escapeHtml(p.patientId)}')">
+        <div class="p-head">
+          <div>
+            <div class="p-name">${escapeHtml(p.name)}</div>
+            <div class="p-meta">
+              ${p.age ? escapeHtml(p.age) + ' ساله' : ''}${p.gender ? ' • ' + escapeHtml(p.gender) : ''}${p.location ? ' • ' + escapeHtml(p.location) : ''}
+            </div>
+          </div>
+          <span class="badge b-gray ltr">${escapeHtml(p.patientId)}</span>
+        </div>
+        ${p.procedure ? `<div class="p-proc">${escapeHtml(p.procedure)}</div>` : ''}
+        <div class="badges">
+          ${p.status ? `<span class="badge ${urgent ? 'b-danger' : (p.status.includes('ترخیص') ? 'b-success' : 'b-navy')}">${escapeHtml(p.status)}</span>` : ''}
+          ${patho ? `<span class="badge b-warn">منتظر پاتولوژی</span>` : ''}
+          ${overdue ? `<span class="badge b-danger">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : (p.nextFollowupDate && p.nextFollowupDate !== '-' ? `<span class="badge b-gray">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : '')}
+          ${Number(p.surgeryCount) > 0 ? `<span class="badge b-gold">${escapeHtml(p.surgeryCount)} عمل</span>` : ''}
+          ${p.resident ? `<span class="badge b-gray">${escapeHtml(p.resident)}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// =========================================================================
+// 8. پرونده کامل بیمار
+// =========================================================================
+function parseDocsList(docsStr) {
+  if (!docsStr) return [];
+  return String(docsStr).split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const parts = line.split('|');
+    if (parts.length >= 2) return { tag: parts[0].trim(), url: parts.slice(1).join('|').trim() };
+    return { tag: 'مدرک / تصویر', url: line };
+  });
+}
+
+function openPatientDetail(patientId) {
+  STATE.currentPatientId = patientId;
+  STATE.detailTab = 'info';
+  renderPatientDetail(patientId);
+  showView('detail');
+}
+
+function setDetailTab(tab) {
+  STATE.detailTab = tab;
+  renderPatientDetail(STATE.currentPatientId);
+}
+
+function renderPatientDetail(patientId) {
+  const p = STATE.patients.find(x => x.patientId === patientId);
+  if (!p) { showView('patients'); return; }
+
+  const callBtn = document.getElementById('detailCallBtn');
+  if (p.phone) {
+    callBtn.href = 'tel:' + String(p.phone).replace(/[^0-9+]/g, '');
+    callBtn.classList.remove('hidden');
+  } else {
+    callBtn.classList.add('hidden');
+  }
+
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const pFollowups = STATE.followups.filter(f => f.patientId === p.patientId || f.patientName === p.name);
+  const docs = parseDocsList(p.docs);
+
+  let tabHtml = '';
+  if (STATE.detailTab === 'info') {
+    tabHtml = `
+      <div class="card">
+        <div class="info-row"><span class="info-k">محل ویزیت</span><span class="info-v">${escapeHtml(p.location || '-')}</span></div>
+        <div class="info-row"><span class="info-k">تاریخ ویزیت اول</span><span class="info-v ltr">${escapeHtml(p.visitDate || '-')}</span></div>
+        <div class="info-row"><span class="info-k">کد ملی / پرونده</span><span class="info-v ltr">${escapeHtml(p.nationalId || '-')}</span></div>
+        <div class="info-row"><span class="info-k">شماره تماس</span><span class="info-v ltr">${escapeHtml(p.phone || '-')}</span></div>
+        <div class="info-row"><span class="info-k">حیطه تخصصی</span><span class="info-v">${escapeHtml(p.specialty || '-')}</span></div>
+        <div class="info-row"><span class="info-k">رزیدنت مسئول</span><span class="info-v">${escapeHtml(p.resident || '-')}</span></div>
+        <div class="info-row"><span class="info-k">عمل اول / پیشنهادی</span><span class="info-v">${escapeHtml(p.procedure || '-')}</span></div>
+        <div class="info-row"><span class="info-k">تاریخ عمل اول</span><span class="info-v ltr">${escapeHtml(p.surgeryDate || '-')}</span></div>
+        <div class="info-row"><span class="info-k">اقدام بعدی</span><span class="info-v">${escapeHtml(p.nextAction || '-')}</span></div>
+        <div class="info-row"><span class="info-k">تاریخ پیگیری بعدی</span><span class="info-v ltr">${escapeHtml(p.nextFollowupDate || '-')}</span></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">شرح حال و یافته‌ها</div>
+        <p style="margin:0 0 10px; white-space:pre-wrap;">${escapeHtml(p.history || 'ثبت نشده')}</p>
+        ${p.findings ? `<div style="font-weight:700; color:var(--navy); margin:10px 0 4px;">یافته‌های عمل اول</div><p style="margin:0 0 10px; white-space:pre-wrap;">${escapeHtml(p.findings)}</p>` : ''}
+        <div style="font-weight:700; color:var(--navy); margin:10px 0 4px;">پاتولوژی عمل اول</div>
+        <div class="badges" style="margin-bottom:6px;">
+          <span class="badge ${p.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' ? 'b-warn' : 'b-gray'}">${escapeHtml(p.pathologyStatus || 'ثبت نشده')}</span>
+        </div>
+        ${p.pathologyResult ? `<p style="margin:0 0 10px; white-space:pre-wrap;">${escapeHtml(p.pathologyResult)}</p>` : ''}
+        ${p.notes ? `<div style="font-weight:700; color:var(--navy); margin:10px 0 4px;">یادداشت شخصی</div><p style="margin:0; white-space:pre-wrap;">${escapeHtml(p.notes)}</p>` : ''}
+      </div>`;
+  } else if (STATE.detailTab === 'surgeries') {
+    tabHtml = pSurgeries.length ? pSurgeries.map(s => `
+      <div class="card">
+        <div class="p-head">
+          <div style="font-weight:700; color:var(--navy);">${escapeHtml(s.procedure || 'عمل ثبت‌شده')}</div>
+          <span class="badge b-gold">نوبت ${escapeHtml(s.surgeryOrder || '-')}</span>
+        </div>
+        <div class="p-meta" style="margin-bottom:6px;">تاریخ: ${escapeHtml(s.date || '-')} • وضعیت: ${escapeHtml(s.status || '-')} • ${escapeHtml(s.resident || '')}</div>
+        ${s.findings ? `<div style="font-size:13px; margin-top:6px;"><strong>یافته‌ها:</strong> ${escapeHtml(s.findings)}</div>` : ''}
+        ${s.pathologyStatus || s.pathologyResult ? `<div style="font-size:13px; margin-top:6px;"><strong>پاتولوژی:</strong> ${escapeHtml(s.pathologyStatus || '')} ${s.pathologyResult ? '— ' + escapeHtml(s.pathologyResult) : ''}</div>` : ''}
+        ${s.nextStep ? `<div style="font-size:12.5px; margin-top:6px; color:var(--muted);">مرحله بعدی: ${escapeHtml(s.nextStep)}</div>` : ''}
+        ${s.notes ? `<div style="font-size:12.5px; margin-top:4px; color:var(--muted);">یادداشت: ${escapeHtml(s.notes)}</div>` : ''}
+      </div>`).join('') : `<div class="empty-state">عمل مجددی (نوبت دوم به بعد) برای این بیمار ثبت نشده است.</div>`;
+  } else if (STATE.detailTab === 'followups') {
+    tabHtml = pFollowups.length ? pFollowups.slice().reverse().map(f => `
+      <div class="card">
+        <div class="p-head">
+          <div style="font-weight:700; color:var(--navy);">${escapeHtml(f.reason || 'ویزیت فالوآپ')}</div>
+          <span class="badge b-gray ltr">${escapeHtml(f.date || '-')}</span>
+        </div>
+        ${f.examFindings ? `<p style="margin:4px 0 8px; font-size:13px; white-space:pre-wrap;">${escapeHtml(f.examFindings)}</p>` : ''}
+        <div class="badges">
+          ${f.outcome ? `<span class="badge b-navy">${escapeHtml(f.outcome)}</span>` : ''}
+          ${f.doctor ? `<span class="badge b-gray">${escapeHtml(f.doctor)}</span>` : ''}
+          ${f.nextFollowupDate && f.nextFollowupDate !== '-' ? `<span class="badge b-gold">بعدی: ${escapeHtml(f.nextFollowupDate)}</span>` : ''}
+        </div>
+        ${f.notes ? `<div style="font-size:12.5px; color:var(--muted); margin-top:6px;">${escapeHtml(f.notes)}</div>` : ''}
+      </div>`).join('') : `<div class="empty-state">هنوز فالوآپی برای این بیمار ثبت نشده است.</div>`;
+  } else if (STATE.detailTab === 'docs') {
+    tabHtml = `
+      <button class="btn btn-gold btn-full" style="margin-bottom:12px;" onclick="openPhotoModal('detail')">📷 افزودن عکس یا مدرک جدید به پوشه بیمار</button>
+      ${docs.length ? docs.map(d => `
+        <div class="doc-item">
+          <div>
+            <div style="font-weight:600; color:var(--navy);">${escapeHtml(d.tag)}</div>
+            <div style="font-size:11.5px; color:var(--muted);">ذخیره‌شده در گوگل درایو</div>
+          </div>
+          <a class="btn btn-sm btn-outline" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">مشاهده ↗</a>
+        </div>`).join('') : `<div class="empty-state">هنوز عکسی برای این بیمار آپلود نشده است.</div>`}
+    `;
+  }
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="card" style="background:linear-gradient(135deg,#0F2540 0%,#1B3B63 100%); color:#fff; border:none;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="font-size:18px; font-weight:800;">${escapeHtml(p.name)}</div>
+          <div style="font-size:12.5px; opacity:0.82; margin-top:2px;">
+            ${p.age ? escapeHtml(p.age) + ' ساله' : ''}${p.gender ? ' • ' + escapeHtml(p.gender) : ''}${p.specialty ? ' • ' + escapeHtml(p.specialty) : ''}
+          </div>
+        </div>
+        <span class="badge" style="background:rgba(197,155,67,0.25); color:#F5E1B0;">${escapeHtml(p.patientId)}</span>
+      </div>
+      <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;">
+        ${p.status ? `<span class="badge" style="background:rgba(255,255,255,0.16); color:#fff;">${escapeHtml(p.status)}</span>` : ''}
+        <span class="badge" style="background:rgba(255,255,255,0.12); color:#F5E1B0;">اعمال انجام‌شده: ${escapeHtml(p.surgeryCount || '0')}</span>
+        <span class="badge" style="background:rgba(255,255,255,0.12); color:#fff;">فالوآپ: ${escapeHtml(p.followupCount || '0')}</span>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <button class="btn btn-sm" style="background:#fff; color:var(--navy);" onclick="openFollowupModal()">+ فالوآپ</button>
+        <button class="btn btn-sm" style="background:var(--gold); color:#fff;" onclick="openSurgeryModal()">+ عمل مجدد</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="openPhotoModal('detail')">📷 مدرک</button>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab ${STATE.detailTab === 'info' ? 'active' : ''}" onclick="setDetailTab('info')">اطلاعات و عمل اول</button>
+      <button class="subtab ${STATE.detailTab === 'surgeries' ? 'active' : ''}" onclick="setDetailTab('surgeries')">اعمال مجدد (${pSurgeries.length})</button>
+      <button class="subtab ${STATE.detailTab === 'followups' ? 'active' : ''}" onclick="setDetailTab('followups')">فالوآپ‌ها (${pFollowups.length})</button>
+      <button class="subtab ${STATE.detailTab === 'docs' ? 'active' : ''}" onclick="setDetailTab('docs')">مدارک (${docs.length})</button>
+    </div>
+    ${tabHtml}
+  `;
+}
+
+// =========================================================================
+// 9. فرم ثبت و ویرایش بیمار + انتخاب چندتایی اعمال
+// =========================================================================
+function renderProcTags(prefix) {
+  const arr = prefix === 'pf' ? STATE.pfProcedures : STATE.msProcedures;
+  const wrap = document.getElementById(prefix + '_procTags');
+  wrap.innerHTML = arr.map((item, idx) => `
+    <span class="proc-tag">
+      <span>${escapeHtml(item)}</span>
+      <button type="button" onclick="removeProc('${prefix}', ${idx})">×</button>
+    </span>`).join('');
+}
+
+function addProcFromSelect(prefix) {
+  const sel = document.getElementById(prefix + '_procSelect');
+  const val = sel.value;
+  if (!val) return;
+  const arr = prefix === 'pf' ? STATE.pfProcedures : STATE.msProcedures;
+  if (!arr.includes(val)) arr.push(val);
+  sel.value = '';
+  renderProcTags(prefix);
+}
+
+function addCustomProc(prefix) {
+  const val = prompt('نام عمل جراحی دلخواه را وارد کنید:');
+  if (!val || !val.trim()) return;
+  const arr = prefix === 'pf' ? STATE.pfProcedures : STATE.msProcedures;
+  if (!arr.includes(val.trim())) arr.push(val.trim());
+  renderProcTags(prefix);
+}
+
+function removeProc(prefix, idx) {
+  const arr = prefix === 'pf' ? STATE.pfProcedures : STATE.msProcedures;
+  arr.splice(idx, 1);
+  renderProcTags(prefix);
+}
+
+function openNewPatientForm() {
+  document.getElementById('patientFormTitle').textContent = 'ثبت بیمار جدید';
+  ['pf_patientId','pf_docs','pf_name','pf_age','pf_phone','pf_nationalId','pf_history','pf_nextFollowupDate','pf_surgeryDate','pf_findings','pf_pathologyResult','pf_notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  ['pf_location','pf_gender','pf_specialty','pf_resident','pf_status','pf_nextAction','pf_pathologyStatus'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('pf_visitDate').value = todayJalaliStr();
+  document.getElementById('pfTranscript').classList.add('hidden');
+  STATE.pfProcedures = [];
+  renderProcTags('pf');
+  showView('patientForm');
+}
+
+function editCurrentPatient() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  document.getElementById('patientFormTitle').textContent = 'ویرایش پرونده ' + p.name;
+  document.getElementById('pf_patientId').value = p.patientId || '';
+  document.getElementById('pf_docs').value = p.docs || '';
+  document.getElementById('pf_visitDate').value = p.visitDate || '';
+  document.getElementById('pf_location').value = p.location || '';
+  document.getElementById('pf_name').value = p.name || '';
+  document.getElementById('pf_age').value = p.age || '';
+  document.getElementById('pf_gender').value = p.gender || '';
+  document.getElementById('pf_phone').value = p.phone || '';
+  document.getElementById('pf_nationalId').value = p.nationalId || '';
+  document.getElementById('pf_specialty').value = p.specialty || '';
+  document.getElementById('pf_history').value = p.history || '';
+  document.getElementById('pf_status').value = p.status || '';
+  document.getElementById('pf_nextAction').value = p.nextAction || '';
+  document.getElementById('pf_nextFollowupDate').value = p.nextFollowupDate || '';
+  document.getElementById('pf_surgeryDate').value = p.surgeryDate || '';
+  document.getElementById('pf_resident').value = p.resident || '';
+  document.getElementById('pf_findings').value = p.findings || '';
+  document.getElementById('pf_pathologyStatus').value = p.pathologyStatus || '';
+  document.getElementById('pf_pathologyResult').value = p.pathologyResult || '';
+  document.getElementById('pf_notes').value = p.notes || '';
+  document.getElementById('pfTranscript').classList.add('hidden');
+
+  STATE.pfProcedures = p.procedure ? String(p.procedure).split(/,|،/).map(s => s.trim()).filter(Boolean) : [];
+  renderProcTags('pf');
+  showView('patientForm');
+}
+
+function cancelPatientForm() {
+  if (document.getElementById('pf_patientId').value) showView('detail');
+  else showView('patients');
+}
+
+async function submitPatientForm() {
+  const name = document.getElementById('pf_name').value.trim();
+  if (!name) { showToast('لطفاً نام و نام خانوادگی بیمار را وارد کنید.', 'err'); return; }
+
+  const payload = {
+    patientId: document.getElementById('pf_patientId').value.trim(),
+    docs: document.getElementById('pf_docs').value,
+    visitDate: document.getElementById('pf_visitDate').value.trim(),
+    location: document.getElementById('pf_location').value,
+    name: name,
+    age: document.getElementById('pf_age').value.trim(),
+    gender: document.getElementById('pf_gender').value,
+    phone: document.getElementById('pf_phone').value.trim(),
+    nationalId: document.getElementById('pf_nationalId').value.trim(),
+    specialty: document.getElementById('pf_specialty').value,
+    history: document.getElementById('pf_history').value.trim(),
+    procedure: STATE.pfProcedures.join(', '),
+    status: document.getElementById('pf_status').value,
+    nextAction: document.getElementById('pf_nextAction').value,
+    nextFollowupDate: document.getElementById('pf_nextFollowupDate').value.trim(),
+    surgeryDate: document.getElementById('pf_surgeryDate').value.trim(),
+    resident: document.getElementById('pf_resident').value,
+    findings: document.getElementById('pf_findings').value.trim(),
+    pathologyStatus: document.getElementById('pf_pathologyStatus').value,
+    pathologyResult: document.getElementById('pf_pathologyResult').value.trim(),
+    notes: document.getElementById('pf_notes').value.trim()
+  };
+
+  setLoading(true, 'در حال ذخیره در گوگل شیت...');
+  try {
+    const res = await apiCall('savePatient', payload);
+    await syncFromServer(false);
+    setLoading(false);
+    showToast('اطلاعات بیمار با موفقیت ذخیره شد.', 'ok');
+    openPatientDetail(res.patientId);
+  } catch (err) {
+    setLoading(false);
+    if (confirm('اتصال به اینترنت برقرار نیست یا خطایی رخ داد:\n' + err.message + '\n\nآیا در حافظه موقت آفلاین ذخیره شود تا بعداً ارسال کنید؟')) {
+      enqueueOffline('savePatient', payload, 'بیمار: ' + name);
+      showToast('در صف آفلاین ذخیره شد.', 'ok');
+      showView('patients');
+    }
+  }
+}
+
+// =========================================================================
+// 10. مودال‌های فالوآپ و عمل مجدد
+// =========================================================================
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function openFollowupModal() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  document.getElementById('mfTitle').textContent = 'ثبت فالوآپ — ' + p.name;
+  document.getElementById('mf_date').value = todayJalaliStr();
+  document.getElementById('mf_reason').value = '';
+  document.getElementById('mf_exam').value = '';
+  document.getElementById('mf_outcome').value = '';
+  document.getElementById('mf_doctor').value = p.resident || '';
+  document.getElementById('mf_nextDate').value = '';
+  document.getElementById('mf_notes').value = '';
+  document.getElementById('mfTranscript').classList.add('hidden');
+  openModal('modalFollowup');
+}
+
+async function submitFollowup() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const payload = {
+    patientId: p.patientId,
+    patientName: p.name,
+    date: document.getElementById('mf_date').value.trim(),
+    reason: document.getElementById('mf_reason').value,
+    examFindings: document.getElementById('mf_exam').value.trim(),
+    outcome: document.getElementById('mf_outcome').value,
+    nextFollowupDate: document.getElementById('mf_nextDate').value.trim(),
+    doctor: document.getElementById('mf_doctor').value,
+    notes: document.getElementById('mf_notes').value.trim()
+  };
+  setLoading(true, 'در حال ثبت فالوآپ...');
+  try {
+    await apiCall('addFollowup', payload);
+    closeModal('modalFollowup');
+    await syncFromServer(false);
+    setLoading(false);
+    showToast('فالوآپ با موفقیت ثبت شد.', 'ok');
+    STATE.detailTab = 'followups';
+    renderPatientDetail(p.patientId);
+  } catch (err) {
+    setLoading(false);
+    if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
+      enqueueOffline('addFollowup', payload, 'فالوآپ: ' + p.name);
+      closeModal('modalFollowup');
+      showToast('در صف آفلاین ذخیره شد.', 'ok');
+    }
+  }
+}
+
+function openSurgeryModal() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  document.getElementById('msTitle').textContent = 'ثبت عمل مجدد — ' + p.name;
+  document.getElementById('ms_date').value = todayJalaliStr();
+  document.getElementById('ms_status').value = 'انجام شد';
+  document.getElementById('ms_specialty').value = p.specialty || '';
+  document.getElementById('ms_resident').value = p.resident || '';
+  document.getElementById('ms_findings').value = '';
+  document.getElementById('ms_pathoStatus').value = '';
+  document.getElementById('ms_pathoResult').value = '';
+  document.getElementById('ms_nextStep').value = '';
+  document.getElementById('ms_notes').value = '';
+  document.getElementById('msTranscript').classList.add('hidden');
+  STATE.msProcedures = [];
+  renderProcTags('ms');
+  openModal('modalSurgery');
+}
+
+async function submitSurgery() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const payload = {
+    patientId: p.patientId,
+    patientName: p.name,
+    date: document.getElementById('ms_date').value.trim(),
+    specialty: document.getElementById('ms_specialty').value,
+    procedure: STATE.msProcedures.join(', '),
+    status: document.getElementById('ms_status').value,
+    resident: document.getElementById('ms_resident').value,
+    findings: document.getElementById('ms_findings').value.trim(),
+    pathologyStatus: document.getElementById('ms_pathoStatus').value,
+    pathologyResult: document.getElementById('ms_pathoResult').value.trim(),
+    nextStep: document.getElementById('ms_nextStep').value,
+    notes: document.getElementById('ms_notes').value.trim()
+  };
+  setLoading(true, 'در حال ثبت عمل مجدد...');
+  try {
+    await apiCall('addSurgery', payload);
+    closeModal('modalSurgery');
+    await syncFromServer(false);
+    setLoading(false);
+    showToast('عمل مجدد ثبت شد و شماره نوبت خودکار محاسبه گردید.', 'ok');
+    STATE.detailTab = 'surgeries';
+    renderPatientDetail(p.patientId);
+  } catch (err) {
+    setLoading(false);
+    if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
+      enqueueOffline('addSurgery', payload, 'عمل مجدد: ' + p.name);
+      closeModal('modalSurgery');
+      showToast('در صف آفلاین ذخیره شد.', 'ok');
+    }
+  }
+}
+
+// =========================================================================
+// 11. ضبط صدا و هوش مصنوعی جمینای (سازگار با iOS Safari و Chrome)
+// =========================================================================
+function setIfMatch(selectId, val) {
+  if (!val) return;
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const opts = Array.from(sel.options).map(o => o.value);
+  if (opts.includes(val)) { sel.value = val; return; }
+  const partial = opts.find(o => o && (o.includes(val) || val.includes(o)));
+  if (partial) sel.value = partial;
+}
+
+async function toggleVoice(mode) {
+  if (STATE.mediaRecorder && STATE.mediaRecorder.state === 'recording') {
+    STATE.mediaRecorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast('مرورگر شما اجازه دسترسی به میکروفون را ندارد (آدرس باید HTTPS باشد).', 'err');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    let mimeType = '';
+    if (typeof MediaRecorder !== 'undefined') {
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mimeType = 'audio/webm;codecs=opus';
+      else if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+      else if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+    }
+    const opts = mimeType ? { mimeType, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 };
+    STATE.mediaRecorder = new MediaRecorder(stream, opts);
+    STATE.audioChunks = [];
+    STATE.recMode = mode;
+    STATE.recSeconds = 0;
+
+    const btnId = mode === 'patient' ? 'pfVoiceBtn' : (mode === 'surgery' ? 'msVoiceBtn' : 'mfVoiceBtn');
+    const timerId = mode === 'patient' ? 'pfRecTimer' : (mode === 'surgery' ? 'msRecTimer' : 'mfRecTimer');
+    const btn = document.getElementById(btnId);
+    const timerEl = document.getElementById(timerId);
+
+    btn.classList.add('recording');
+    btn.querySelector('span').textContent = 'توقف و تحلیل هوشمند';
+    timerEl.textContent = '00:00';
+    STATE.recInterval = setInterval(() => {
+      STATE.recSeconds++;
+      timerEl.textContent = `${pad2(Math.floor(STATE.recSeconds / 60))}:${pad2(STATE.recSeconds % 60)}`;
+    }, 1000);
+
+    STATE.mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) STATE.audioChunks.push(e.data); };
+    STATE.mediaRecorder.onstop = async () => {
+      clearInterval(STATE.recInterval);
+      stream.getTracks().forEach(t => t.stop());
+      btn.classList.remove('recording');
+      btn.querySelector('span').textContent = mode === 'patient' ? 'ثبت صوتی هوشمند' : (mode === 'surgery' ? 'ثبت صوتی عمل' : 'ثبت صوتی فالوآپ');
+      timerEl.textContent = '';
+
+      const actualMime = (STATE.audioChunks[0]?.type || mimeType || 'audio/mp4').split(';')[0];
+      const blob = new Blob(STATE.audioChunks, { type: actualMime });
+      if (blob.size < 800) { showToast('صدایی ضبط نشد.', 'err'); return; }
+
+      setLoading(true, 'در حال تحلیل صوت با هوش مصنوعی...');
+      try {
+        const base64 = await blobToBase64(blob);
+        const res = await apiCall('aiParseVoice', { base64, mimeType: actualMime, mode });
+        applyAiVoiceResult(mode, res.extracted || {});
+        showToast('فیلدهای فرم با موفقیت از روی صدا پر شدند.', 'ok');
+      } catch (err) {
+        showToast('خطای هوش مصنوعی: ' + err.message, 'err');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    STATE.mediaRecorder.start();
+  } catch (err) {
+    showToast('دسترسی به میکروفون داده نشد: ' + err.message, 'err');
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      resolve(res.includes(',') ? res.split(',')[1] : res);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function applyAiVoiceResult(mode, ex) {
+  const trId = mode === 'patient' ? 'pfTranscript' : (mode === 'surgery' ? 'msTranscript' : 'mfTranscript');
+  const trEl = document.getElementById(trId);
+  if (ex.transcript) {
+    trEl.textContent = 'متن شنیده‌شده: ' + ex.transcript;
+    trEl.classList.remove('hidden');
+  }
+
+  if (mode === 'patient') {
+    if (ex.name) document.getElementById('pf_name').value = ex.name;
+    if (ex.age) document.getElementById('pf_age').value = ex.age;
+    if (ex.phone) document.getElementById('pf_phone').value = ex.phone;
+    if (ex.nationalId) document.getElementById('pf_nationalId').value = ex.nationalId;
+    if (ex.history) document.getElementById('pf_history').value = ex.history;
+    if (ex.findings) document.getElementById('pf_findings').value = ex.findings;
+    if (ex.pathologyResult) document.getElementById('pf_pathologyResult').value = ex.pathologyResult;
+    if (ex.notes) document.getElementById('pf_notes').value = ex.notes;
+    setIfMatch('pf_gender', ex.gender);
+    setIfMatch('pf_location', ex.location);
+    setIfMatch('pf_specialty', ex.specialty);
+    setIfMatch('pf_status', ex.status);
+    setIfMatch('pf_nextAction', ex.nextAction);
+    setIfMatch('pf_resident', ex.resident);
+    setIfMatch('pf_pathologyStatus', ex.pathologyStatus);
+    if (Array.isArray(ex.procedures) && ex.procedures.length) {
+      ex.procedures.forEach(pr => {
+        if (pr && !STATE.pfProcedures.includes(pr)) STATE.pfProcedures.push(pr);
+      });
+      renderProcTags('pf');
+    }
+  } else if (mode === 'surgery') {
+    if (ex.findings) document.getElementById('ms_findings').value = ex.findings;
+    if (ex.pathologyResult) document.getElementById('ms_pathoResult').value = ex.pathologyResult;
+    if (ex.notes) document.getElementById('ms_notes').value = ex.notes;
+    setIfMatch('ms_specialty', ex.specialty);
+    setIfMatch('ms_status', ex.status);
+    setIfMatch('ms_resident', ex.resident);
+    setIfMatch('ms_pathoStatus', ex.pathologyStatus);
+    setIfMatch('ms_nextStep', ex.nextStep);
+    if (Array.isArray(ex.procedures) && ex.procedures.length) {
+      ex.procedures.forEach(pr => {
+        if (pr && !STATE.msProcedures.includes(pr)) STATE.msProcedures.push(pr);
+      });
+      renderProcTags('ms');
+    }
+  } else if (mode === 'followup') {
+    if (ex.examFindings) document.getElementById('mf_exam').value = ex.examFindings;
+    if (ex.notes) document.getElementById('mf_notes').value = ex.notes;
+    setIfMatch('mf_reason', ex.reason);
+    setIfMatch('mf_outcome', ex.outcome);
+    setIfMatch('mf_doctor', ex.doctor);
+  }
+}
+
+// =========================================================================
+// 12. دوربین، فشرده‌سازی تصویر، آپلود به درایو و اسکن هوش مصنوعی
+// =========================================================================
+function openPhotoModal(context) {
+  STATE.photoContext = context;
+  STATE.photoBase64 = null;
+  document.getElementById('cameraInput').value = '';
+  document.getElementById('galleryInput').value = '';
+  document.getElementById('mpPreviewWrap').classList.add('hidden');
+  document.getElementById('mpActions').classList.add('hidden');
+  document.getElementById('mpTitle').textContent =
+    context === 'detail' ? 'افزودن عکس و مدرک به پرونده' : 'اسکن هوشمند مدرک و پاتولوژی';
+  document.getElementById('mpScanBtn').classList.toggle('hidden', context === 'detail');
+  openModal('modalPhoto');
+}
+
+function openAiScanModal(context) {
+  openPhotoModal(context);
+  document.getElementById('mpScanBtn').classList.remove('hidden');
+}
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      resolve({ dataUrl, base64: dataUrl.split(',')[1], kb: Math.round((dataUrl.length * 3 / 4) / 1024) });
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function handlePhotoSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    const comp = await compressImage(file, 1600, 0.8);
+    STATE.photoBase64 = comp.base64;
+    STATE.photoMime = 'image/jpeg';
+    document.getElementById('mpPreviewImg').src = comp.dataUrl;
+    document.getElementById('mpSizeInfo').textContent = `حجم بهینه‌شده برای آپلود سریع: ~${comp.kb} کیلوبایت`;
+    document.getElementById('mpPreviewWrap').classList.remove('hidden');
+    document.getElementById('mpActions').classList.remove('hidden');
+  } catch (e) {
+    showToast('خطا در خواندن تصویر.', 'err');
+  }
+}
+
+async function uploadPhotoOnly() {
+  if (!STATE.photoBase64) return;
+  const tag = document.getElementById('mp_tag').value;
+  let patientId = STATE.currentPatientId || '';
+  let patientName = '';
+  if (STATE.photoContext === 'patient') {
+    patientId = document.getElementById('pf_patientId').value.trim();
+    patientName = document.getElementById('pf_name').value.trim() || 'بیمار جدید';
+  } else {
+    const p = STATE.patients.find(x => x.patientId === patientId);
+    patientName = p ? p.name : 'بیمار';
+  }
+
+  setLoading(true, 'در حال ذخیره تصویر در گوگل درایو...');
+  try {
+    const res = await apiCall('uploadPhoto', {
+      base64: STATE.photoBase64,
+      mimeType: STATE.photoMime,
+      tag: tag,
+      patientId: patientId,
+      patientName: patientName,
+      attachToPatient: !!patientId
+    });
+    if (STATE.photoContext === 'patient') {
+      const prev = document.getElementById('pf_docs').value.trim();
+      document.getElementById('pf_docs').value = prev ? prev + '\n' + res.entry : res.entry;
+    } else {
+      await syncFromServer(false);
+      STATE.detailTab = 'docs';
+      renderPatientDetail(patientId);
+    }
+    closeModal('modalPhoto');
+    showToast('تصویر در پوشه اختصاصی بیمار ذخیره شد.', 'ok');
+  } catch (err) {
+    showToast('خطای آپلود: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function runAiScanAndMaybeUpload() {
+  if (!STATE.photoBase64) return;
+  setLoading(true, 'در حال خواندن مدرک با هوش مصنوعی...');
+  try {
+    const res = await apiCall('aiScanDoc', { base64: STATE.photoBase64, mimeType: STATE.photoMime });
+    const ex = res.extracted || {};
+
+    if (STATE.photoContext === 'patient') {
+      if (ex.pathologyResult) document.getElementById('pf_pathologyResult').value = ex.pathologyResult;
+      if (ex.suggestedPathologyStatus) setIfMatch('pf_pathologyStatus', ex.suggestedPathologyStatus);
+      if (ex.historyOrFindings) {
+        const curH = document.getElementById('pf_history').value.trim();
+        document.getElementById('pf_history').value = curH ? curH + '\n' + ex.historyOrFindings : ex.historyOrFindings;
+      }
+      if (ex.notes) {
+        const curN = document.getElementById('pf_notes').value.trim();
+        document.getElementById('pf_notes').value = curN ? curN + '\n' + ex.notes : ex.notes;
+      }
+    } else if (STATE.photoContext === 'surgery') {
+      if (ex.pathologyResult) document.getElementById('ms_pathoResult').value = ex.pathologyResult;
+      if (ex.suggestedPathologyStatus) setIfMatch('ms_pathoStatus', ex.suggestedPathologyStatus);
+      if (ex.historyOrFindings) {
+        const curF = document.getElementById('ms_findings').value.trim();
+        document.getElementById('ms_findings').value = curF ? curF + '\n' + ex.historyOrFindings : ex.historyOrFindings;
+      }
+      if (ex.notes) {
+        const curN = document.getElementById('ms_notes').value.trim();
+        document.getElementById('ms_notes').value = curN ? curN + ' | ' + ex.notes : ex.notes;
+      }
+    }
+
+    // ذخیره هم‌زمان اصل عکس در درایو
+    const tag = ex.docType || document.getElementById('mp_tag').value;
+    const pid = STATE.photoContext === 'patient'
+      ? document.getElementById('pf_patientId').value.trim()
+      : (STATE.currentPatientId || '');
+    const pname = STATE.photoContext === 'patient'
+      ? (document.getElementById('pf_name').value.trim() || 'بیمار جدید')
+      : ((STATE.patients.find(x => x.patientId === pid) || {}).name || 'بیمار');
+
+    setLoading(true, 'متن استخراج شد؛ در حال بایگانی عکس در درایو...');
+    const up = await apiCall('uploadPhoto', {
+      base64: STATE.photoBase64,
+      mimeType: STATE.photoMime,
+      tag: tag,
+      patientId: pid,
+      patientName: pname,
+      attachToPatient: !!pid
+    });
+    if (STATE.photoContext === 'patient' && up.entry) {
+      const prev = document.getElementById('pf_docs').value.trim();
+      document.getElementById('pf_docs').value = prev ? prev + '\n' + up.entry : up.entry;
+    }
+
+    closeModal('modalPhoto');
+    showToast('اطلاعات مدرک استخراج شد و عکس در درایو ذخیره گردید.', 'ok');
+  } catch (err) {
+    showToast('خطا در اسکن: ' + err.message, 'err');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// =========================================================================
+// 13. تقویم گرافیکی شمسی
+// =========================================================================
+function openCal(targetInputId) {
+  STATE.calTargetId = targetInputId;
+  const curVal = normalizeDateForCompare(document.getElementById(targetInputId).value);
+  const nowJ = toJalali(new Date());
+  if (curVal) {
+    const [y, m] = curVal.split('-').map(Number);
+    STATE.calYear = y; STATE.calMonth = m;
+  } else {
+    STATE.calYear = nowJ.jy; STATE.calMonth = nowJ.jm;
+  }
+  renderCal();
+  openModal('modalCal');
+}
+
+function shiftCalMonth(delta) {
+  STATE.calMonth += delta;
+  if (STATE.calMonth > 12) { STATE.calMonth = 1; STATE.calYear++; }
+  if (STATE.calMonth < 1) { STATE.calMonth = 12; STATE.calYear--; }
+  renderCal();
+}
+
+function renderCal() {
+  document.getElementById('calMonthLabel').textContent = `${JALALI_MONTHS[STATE.calMonth - 1]} ${STATE.calYear}`;
+  const grid = document.getElementById('calGrid');
+  const firstJdn = j2d(STATE.calYear, STATE.calMonth, 1);
+  // شنبه = 0، یکشنبه = 1 ... جمعه = 6
+  const gFirst = d2g(firstJdn);
+  const jsDow = new Date(gFirst.gy, gFirst.gm - 1, gFirst.gd).getDay(); // 0=Sun..6=Sat
+  const persianDow = (jsDow + 1) % 7;
+
+  const daysInMonth = jalaliMonthLength(STATE.calYear, STATE.calMonth);
+  const todayNorm = normalizeDateForCompare(todayJalaliStr());
+  const selNorm = normalizeDateForCompare(document.getElementById(STATE.calTargetId).value);
+
+  let html = JALALI_DOW.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < persianDow; i++) html += `<div></div>`;
+  for (let day = 1; day <= daysInMonth; day++) {
+    const norm = `${STATE.calYear}-${pad2(STATE.calMonth)}-${pad2(day)}`;
+    const cls = (norm === selNorm ? ' selected' : '') + (norm === todayNorm ? ' today' : '');
+    html += `<button type="button" class="cal-day${cls}" onclick="pickCalDay(${day})">${day}</button>`;
+  }
+  grid.innerHTML = html;
+}
+
+function pickCalDay(day) {
+  const val = formatJalali({ jy: STATE.calYear, jm: STATE.calMonth, jd: day });
+  document.getElementById(STATE.calTargetId).value = val;
+  closeModal('modalCal');
+}
+
+function pickPresetDays(offsetDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  document.getElementById(STATE.calTargetId).value = formatJalali(toJalali(d));
+  closeModal('modalCal');
+}
+
+function clearCalTarget() {
+  document.getElementById(STATE.calTargetId).value = '';
+  closeModal('modalCal');
+}
+
+// =========================================================================
+// 14. داشبورد سریع
+// =========================================================================
+function renderDashboard() {
+  const totalPatients = STATE.patients.length;
+  const totalSurgeries = STATE.patients.reduce((acc, p) => acc + (parseInt(p.surgeryCount, 10) || 0), 0);
+  const pendingPatho = STATE.patients.filter(isPatientPathoPending).length;
+  const overdue = STATE.patients.filter(isPatientOverdue).length;
+
+  // تفکیک محل ویزیت
+  const locMap = {};
+  (STATE.lists.locations || []).forEach(l => locMap[l] = { p: 0, s: 0 });
+  locMap['ثبت‌نشده / سایر'] = { p: 0, s: 0 };
+  STATE.patients.forEach(p => {
+    const key = (p.location && locMap[p.location]) ? p.location : 'ثبت‌نشده / سایر';
+    locMap[key].p += 1;
+    locMap[key].s += (parseInt(p.surgeryCount, 10) || 0);
+  });
+
+  // تفکیک وضعیت
+  const statusMap = {};
+  STATE.patients.forEach(p => {
+    const k = p.status || 'نامشخص';
+    statusMap[k] = (statusMap[k] || 0) + 1;
+  });
+
+  document.getElementById('dashboardContent').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi" onclick="setFilter('all'); showView('patients');">
+        <div class="kpi-num">${totalPatients}</div>
+        <div class="kpi-lbl">کل بیماران</div>
+      </div>
+      <div class="kpi kpi-gold" onclick="setFilter('all'); showView('patients');">
+        <div class="kpi-num">${totalSurgeries}</div>
+        <div class="kpi-lbl">کل اعمال انجام‌شده</div>
+      </div>
+      <div class="kpi kpi-warn" onclick="setFilter('patho'); showView('patients');">
+        <div class="kpi-num">${pendingPatho}</div>
+        <div class="kpi-lbl">منتظر جواب پاتولوژی</div>
+      </div>
+      <div class="kpi kpi-danger" onclick="setFilter('overdue'); showView('patients');">
+        <div class="kpi-num">${overdue}</div>
+        <div class="kpi-lbl">پیگیری امروز / عقب‌افتاده</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; color:var(--navy); margin-bottom:8px;">تفکیک بر اساس محل ویزیت</div>
+      <table class="stat-table">
+        <thead><tr><th>مرکز</th><th>بیماران</th><th>اعمال</th></tr></thead>
+        <tbody>
+          ${Object.entries(locMap).map(([k, v]) => `
+            <tr><td>${escapeHtml(k)}</td><td>${v.p}</td><td>${v.s}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; color:var(--navy); margin-bottom:8px;">وضعیت پرونده‌ها</div>
+      <table class="stat-table">
+        <thead><tr><th>وضعیت</th><th>تعداد</th></tr></thead>
+        <tbody>
+          ${Object.entries(statusMap).sort((a,b) => b[1]-a[1]).map(([k, v]) => `
+            <tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// =========================================================================
+// 15. تنظیمات
+// =========================================================================
+function openSettingsModal() {
+  document.getElementById('set_url').value = STATE.url;
+  document.getElementById('set_pin').value = STATE.pin;
+  openModal('modalSettings');
+}
+
+async function saveSettings() {
+  const url = document.getElementById('set_url').value.trim();
+  const pin = document.getElementById('set_pin').value.trim();
+  if (!url || !pin) { showToast('هر دو فیلد الزامی است.', 'err'); return; }
+  STATE.url = url;
+  STATE.pin = pin;
+  localStorage.setItem(STORAGE_KEYS.URL, url);
+  localStorage.setItem(STORAGE_KEYS.PIN, pin);
+  closeModal('modalSettings');
+  await syncFromServer(true);
+}
+
+function logoutApp() {
+  if (!confirm('آیا می‌خواهید اطلاعات اتصال از این دستگاه پاک شود؟')) return;
+  localStorage.removeItem(STORAGE_KEYS.URL);
+  localStorage.removeItem(STORAGE_KEYS.PIN);
+  localStorage.removeItem(STORAGE_KEYS.CACHE);
+  location.reload();
+}
+
+initApp();
+</script>
+</body>
+</html>
