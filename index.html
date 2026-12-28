@@ -682,6 +682,34 @@
     }
     .nav-fab-btn:active { transform: scale(0.95); }
 
+    
+    /* Follow-up Sync Panel */
+    .sync-panel {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .sync-panel.pending-alert {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+    .sync-panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 9px;
+    }
+    .sync-panel-title {
+      font-size: 12.5px; font-weight: 800; color: var(--navy);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sync-panel.pending-alert .sync-panel-title { color: var(--warn); }
+    .sync-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; color: var(--navy); cursor: pointer;
+    }
+    .sync-toggle input { width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; }
+
     /* ================= MODALS (BOTTOM SHEETS) ================= */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 100;
@@ -911,7 +939,7 @@
             </button>
             <button type="button" class="ai-btn" onclick="openAiScanModal('patient')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span>اسکن مدرک / پاتولوژی</span>
+              <span>اسکن عکس پرونده / مدرک</span>
             </button>
           </div>
           <div id="pfTranscript" class="ai-transcript hidden"></div>
@@ -1093,15 +1121,20 @@
         <button class="close-x" onclick="closeModal('modalFollowup')">×</button>
       </div>
       <div class="ai-studio" style="padding:11px; margin-bottom:13px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; position:relative; z-index:2;">
-          <button id="mfVoiceBtn" type="button" class="ai-btn" style="flex:1;" onclick="toggleVoice('followup')">
+        <div class="ai-btns">
+          <button id="mfVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('followup')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
             <span>ثبت صوتی فالوآپ</span>
           </button>
-          <span id="mfRecTimer" class="mono" style="font-size:12px; color:#FCA5A5;"></span>
+          <button type="button" class="ai-btn" onclick="openAiScanModal('followup')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>اسکن پاتولوژی / مدرک</span>
+          </button>
         </div>
+        <div id="mfRecTimer" class="mono" style="font-size:12px; color:#FCA5A5; margin-top:4px; text-align:center;"></div>
         <div id="mfTranscript" class="ai-transcript hidden"></div>
       </div>
+
       <div class="grid-2">
         <div class="field">
           <label>تاریخ فالوآپ (شمسی)</label>
@@ -1114,37 +1147,90 @@
         </div>
         <div class="field">
           <label>علت فالوآپ</label>
-          <select id="mf_reason"></select>
+          <select id="mf_reason" onchange="onFollowupReasonChange()"></select>
         </div>
       </div>
+
       <div class="field">
         <label>یافته‌های معاینه / پاسخ به درمان</label>
         <textarea id="mf_exam"></textarea>
       </div>
+
+      <!-- Smart Pathology Sync Panel -->
+      <div id="mfPathoPanel" class="sync-panel">
+        <div class="sync-panel-head">
+          <span id="mfPathoTitle" class="sync-panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6v4l4 11a2 2 0 0 1-1.9 2.7H6.9A2 2 0 0 1 5 18L9 7V3z"/></svg>
+            <span>همگام‌سازی پاتولوژی با برگه عمل</span>
+          </span>
+          <label class="sync-toggle">
+            <input id="mf_syncPatho" type="checkbox" onchange="toggleFollowupPathoFields()" />
+            <span>به‌روزرسانی پاتولوژی</span>
+          </label>
+        </div>
+        <div id="mfPathoFields" class="hidden">
+          <div class="field" id="mfPathoTargetWrap">
+            <label>اعمال تغییر روی کدام عمل؟</label>
+            <select id="mf_pathoTarget"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>وضعیت جدید پاتولوژی</label>
+              <select id="mf_pathoStatus"></select>
+            </div>
+            <div class="field">
+              <label>خلاصه جواب پاتولوژی</label>
+              <input id="mf_pathoResult" type="text" placeholder="مثلاً Warthin tumor / SCC" oninput="autoEnablePathoSync()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="field">
           <label>نتیجه / تصمیم درمانی</label>
-          <select id="mf_outcome"></select>
+          <select id="mf_outcome" onchange="onFollowupOutcomeChange()"></select>
         </div>
         <div class="field">
           <label>پزشک / رزیدنت ویزیت‌کننده</label>
           <select id="mf_doctor"></select>
         </div>
       </div>
-      <div class="field">
-        <label>تاریخ فالوآپ بعدی (به‌روزرسانی خودکار پرونده)</label>
-        <div class="date-row">
-          <input id="mf_nextDate" type="text" placeholder="در صورت نیاز به پیگیری بعدی" />
-          <button type="button" class="btn btn-sm btn-soft" onclick="openCal('mf_nextDate')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          </button>
+
+      <!-- Smart Patient Status & Next Action Sync -->
+      <div class="sync-panel" style="margin-top:6px;">
+        <div class="sync-panel-head" style="margin-bottom:8px;">
+          <span class="sync-panel-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>همگام‌سازی خودکار وضعیت پرونده اصلی</span>
+          </span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>وضعیت جدید پرونده و عمل</label>
+            <select id="mf_syncStatus"></select>
+          </div>
+          <div class="field">
+            <label>اقدام بعدی جدید</label>
+            <select id="mf_syncNextAction"></select>
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label>تاریخ فالوآپ بعدی (در ترخیص نهایی خودکار پاک می‌شود)</label>
+          <div class="date-row">
+            <input id="mf_nextDate" type="text" placeholder="در صورت نیاز به پیگیری بعدی" />
+            <button type="button" class="btn btn-sm btn-soft" onclick="openCal('mf_nextDate')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+          </div>
         </div>
       </div>
+
       <div class="field">
         <label>یادداشت</label>
         <input id="mf_notes" type="text" />
       </div>
-      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitFollowup()">ثبت فالوآپ</button>
+      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitFollowup()">ثبت فالوآپ و همگام‌سازی پرونده</button>
     </div>
   </div>
 
@@ -1242,6 +1328,7 @@
       <div class="field">
         <label>دسته‌بندی مدرک</label>
         <select id="mp_tag">
+          <option value="برگه پذیرش / پرونده">برگه پذیرش / پرونده</option>
           <option value="پاتولوژی">پاتولوژی</option>
           <option value="تصویربرداری (CT/MRI)">تصویربرداری (CT/MRI)</option>
           <option value="لارنگوسکوپی / استروبوسکوپی">لارنگوسکوپی / استروبوسکوپی</option>
@@ -1269,13 +1356,17 @@
       </div>
 
       <div id="mpActions" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <label id="mpSaveDriveWrap" class="sync-toggle" style="justify-content:center; padding:6px 10px; background:var(--surface-subtle); border:1px solid var(--border); border-radius:10px;">
+          <input id="mp_saveToDrive" type="checkbox" checked />
+          <span>اصل عکس هم در پوشه درایو بیمار بایگانی شود</span>
+        </label>
         <button id="mpScanBtn" type="button" class="btn btn-dark btn-full" onclick="runAiScanAndMaybeUpload()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10.7l-5.1 3.7 1.9 5.8L12 16.6l-4.8 3.6 1.9-5.8L4 10.7l6.1-1.9z"/></svg>
-          <span>استخراج متن با هوش مصنوعی + ذخیره در درایو</span>
+          <span>استخراج هوشمند اطلاعات از عکس</span>
         </button>
         <button id="mpUploadOnlyBtn" type="button" class="btn btn-primary btn-full" onclick="uploadPhotoOnly()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>ذخیره مستقیم در پوشه درایو بیمار</span>
+          <span>فقط ذخیره عکس در پوشه درایو (بدون اسکن)</span>
         </button>
       </div>
     </div>
@@ -1652,6 +1743,9 @@ function populateAllDropdowns() {
   fillSelect('mf_reason', L.followupReasons);
   fillSelect('mf_outcome', L.followupOutcomes);
   fillSelect('mf_doctor', L.residents);
+  fillSelect('mf_pathoStatus', L.pathologyStatuses);
+  fillSelect('mf_syncStatus', L.statuses, '— بدون تغییر (وضعیت فعلی حفظ شود) —');
+  fillSelect('mf_syncNextAction', L.nextActions, '— بدون تغییر —');
 
   fillSelect('ms_status', L.surgeryStatuses);
   fillSelect('ms_specialty', L.specialties);
@@ -2138,6 +2232,78 @@ async function submitPatientForm() {
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+function getPendingPathologyTarget(p) {
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  // اولویت با آخرین عمل مجددی که پاتولوژی منتظر جواب دارد
+  for (let i = pSurgeries.length - 1; i >= 0; i--) {
+    const s = pSurgeries[i];
+    if (s.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' || (!s.pathologyStatus && s.nextStep === 'انتظار جواب پاتولوژی')) {
+      return { value: 'surgery:' + s.rowNumber, label: `عمل مجدد نوبت ${s.surgeryOrder || ''} (${s.date || 'بدون تاریخ'})`, isPending: true };
+    }
+  }
+  if (p.pathologyStatus === 'پاتو ارسال شد - منتظر جواب') {
+    return { value: 'first', label: 'عمل اول (تب اصلی)', isPending: true };
+  }
+  return { value: 'first', label: 'عمل اول (تب اصلی)', isPending: false };
+}
+
+function toggleFollowupPathoFields() {
+  const checked = document.getElementById('mf_syncPatho').checked;
+  document.getElementById('mfPathoFields').classList.toggle('hidden', !checked);
+}
+
+function autoEnablePathoSync() {
+  const res = document.getElementById('mf_pathoResult').value.trim();
+  if (res) {
+    document.getElementById('mf_syncPatho').checked = true;
+    document.getElementById('mfPathoFields').classList.remove('hidden');
+    if (!document.getElementById('mf_pathoStatus').value || document.getElementById('mf_pathoStatus').value === 'پاتو ارسال شد - منتظر جواب') {
+      setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+    }
+  }
+}
+
+function onFollowupReasonChange() {
+  const reason = document.getElementById('mf_reason').value;
+  if (reason && reason.includes('پاتولوژی')) {
+    document.getElementById('mf_syncPatho').checked = true;
+    document.getElementById('mfPathoFields').classList.remove('hidden');
+    if (!document.getElementById('mf_pathoStatus').value || document.getElementById('mf_pathoStatus').value === 'پاتو ارسال شد - منتظر جواب') {
+      setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+    }
+  }
+}
+
+function onFollowupOutcomeChange() {
+  const outcome = document.getElementById('mf_outcome').value;
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  const statusEl = document.getElementById('mf_syncStatus');
+  const actionEl = document.getElementById('mf_syncNextAction');
+
+  if (outcome === 'بهبودی کامل / ترخیص نهایی') {
+    setIfMatch('mf_syncStatus', 'تکمیل درمان / ترخیص نهایی');
+    setIfMatch('mf_syncNextAction', 'نیاز به اقدام ندارد');
+    document.getElementById('mf_nextDate').value = '';
+  } else if (outcome === 'کاندید عمل جراحی (ثبت در لیست عمل)') {
+    setIfMatch('mf_syncStatus', 'در انتظار نوبت اتاق عمل');
+    setIfMatch('mf_syncNextAction', 'تماس برای اعلام نوبت عمل');
+  } else if (outcome === 'نیاز به عمل مجدد / ترمیمی') {
+    setIfMatch('mf_syncNextAction', 'عمل مجدد');
+    if (p && p.status && p.status.includes('ترخیص')) {
+      setIfMatch('mf_syncStatus', 'عمل انجام شد - نیاز به فالوآپ');
+    }
+  } else if (outcome === 'تغییر دارو / درخواست پاراکلینیک') {
+    setIfMatch('mf_syncNextAction', 'بررسی جواب آزمایش / CT / پاتولوژی');
+  } else if (outcome === 'ادامه درمان دارویی و فالوآپ مجدد') {
+    if (!p || Number(p.surgeryCount || 0) === 0) {
+      setIfMatch('mf_syncStatus', 'تحت درمان دارویی - نیاز به فالوآپ');
+    }
+  } else if (outcome === 'ادامه پیگیری بدون تغییر') {
+    statusEl.value = '';
+    actionEl.value = '';
+  }
+}
+
 function openFollowupModal() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
@@ -2149,30 +2315,92 @@ function openFollowupModal() {
   document.getElementById('mf_doctor').value = p.resident || '';
   document.getElementById('mf_nextDate').value = '';
   document.getElementById('mf_notes').value = '';
+  document.getElementById('mf_syncStatus').value = '';
+  document.getElementById('mf_syncNextAction').value = '';
+  document.getElementById('mf_pathoStatus').value = '';
+  document.getElementById('mf_pathoResult').value = '';
   document.getElementById('mfTranscript').classList.add('hidden');
+
+  // ساخت لیست انتخاب هدف پاتولوژی (عمل اول + اعمال مجدد این بیمار)
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const targetSel = document.getElementById('mf_pathoTarget');
+  let optsHtml = `<option value="first">عمل اول — ${escapeHtml(p.procedure || 'تب اصلی')}</option>`;
+  pSurgeries.forEach(s => {
+    optsHtml += `<option value="surgery:${s.rowNumber}">عمل مجدد نوبت ${escapeHtml(s.surgeryOrder || '-')} (${escapeHtml(s.date || '-')}) — ${escapeHtml(s.procedure || '')}</option>`;
+  });
+  targetSel.innerHTML = optsHtml;
+  document.getElementById('mfPathoTargetWrap').classList.toggle('hidden', pSurgeries.length === 0);
+
+  // تشخیص خودکار پاتولوژی معوق (در انتظار جواب)
+  const pending = getPendingPathologyTarget(p);
+  targetSel.value = pending.value;
+  const panel = document.getElementById('mfPathoPanel');
+  const titleSpan = document.getElementById('mfPathoTitle').querySelector('span');
+  if (pending.isPending) {
+    panel.classList.add('pending-alert');
+    titleSpan.textContent = `پاتولوژی منتظر جواب (${pending.label})`;
+    document.getElementById('mf_syncPatho').checked = true;
+    document.getElementById('mfPathoFields').classList.remove('hidden');
+    setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+  } else {
+    panel.classList.remove('pending-alert');
+    titleSpan.textContent = 'همگام‌سازی پاتولوژی با برگه عمل';
+    document.getElementById('mf_syncPatho').checked = false;
+    document.getElementById('mfPathoFields').classList.add('hidden');
+  }
+
   openModal('modalFollowup');
 }
 
 async function submitFollowup() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
+
+  const outcome = document.getElementById('mf_outcome').value;
+  const syncStatus = document.getElementById('mf_syncStatus').value;
+  const syncNextAction = document.getElementById('mf_syncNextAction').value;
+  const nextDate = document.getElementById('mf_nextDate').value.trim();
+  const syncPathology = document.getElementById('mf_syncPatho').checked;
+  const pathologyStatus = document.getElementById('mf_pathoStatus').value;
+  const pathologyResult = document.getElementById('mf_pathoResult').value.trim();
+  const pathologyTarget = document.getElementById('mf_pathoTarget').value || 'first';
+
+  // در ترخیص نهایی یا انصراف، اگر تاریخ جدیدی وارد نشده، تاریخ پیگیری قبلی پاک شود
+  const isClosed = (outcome === 'بهبودی کامل / ترخیص نهایی') ||
+                   (syncStatus === 'تکمیل درمان / ترخیص نهایی') ||
+                   (syncStatus === 'انصراف بیمار');
+
   const payload = {
-    patientId: p.patientId, patientName: p.name,
+    patientId: p.patientId,
+    patientName: p.name,
     date: document.getElementById('mf_date').value.trim(),
     reason: document.getElementById('mf_reason').value,
     examFindings: document.getElementById('mf_exam').value.trim(),
-    outcome: document.getElementById('mf_outcome').value,
-    nextFollowupDate: document.getElementById('mf_nextDate').value.trim(),
+    outcome: outcome,
+    nextFollowupDate: nextDate,
+    clearNextFollowupDate: isClosed && !nextDate,
     doctor: document.getElementById('mf_doctor').value,
-    notes: document.getElementById('mf_notes').value.trim()
+    notes: document.getElementById('mf_notes').value.trim(),
+    syncStatus: syncStatus,
+    syncNextAction: syncNextAction,
+    syncPathology: syncPathology && (!!pathologyStatus || !!pathologyResult),
+    pathologyTarget: pathologyTarget,
+    pathologyStatus: pathologyStatus || (pathologyResult ? 'پاتو ارسال شد - جواب دارد' : ''),
+    pathologyResult: pathologyResult
   };
-  setLoading(true, 'در حال ثبت فالوآپ...');
+
+  setLoading(true, 'در حال ثبت فالوآپ و همگام‌سازی پرونده...');
   try {
     await apiCall('addFollowup', payload);
     closeModal('modalFollowup');
     await syncFromServer(false);
     setLoading(false);
-    showToast('فالوآپ با موفقیت ثبت شد.', 'ok');
+    const syncedParts = [];
+    if (payload.syncPathology) syncedParts.push('پاتولوژی');
+    if (payload.syncStatus) syncedParts.push('وضعیت پرونده');
+    if (payload.syncNextAction) syncedParts.push('اقدام بعدی');
+    const extra = syncedParts.length ? ` (${syncedParts.join(' و ')} همگام شد)` : '';
+    showToast('فالوآپ با موفقیت ثبت شد' + extra, 'ok');
     STATE.detailTab = 'followups';
     renderPatientDetail(p.patientId);
   } catch (err) {
@@ -2374,8 +2602,17 @@ function applyAiVoiceResult(mode, ex) {
     if (ex.examFindings) document.getElementById('mf_exam').value = ex.examFindings;
     if (ex.notes) document.getElementById('mf_notes').value = ex.notes;
     setIfMatch('mf_reason', ex.reason);
+    onFollowupReasonChange();
     setIfMatch('mf_outcome', ex.outcome);
+    onFollowupOutcomeChange();
     setIfMatch('mf_doctor', ex.doctor);
+    if (ex.pathologyResult || ex.pathologyStatus) {
+      document.getElementById('mf_syncPatho').checked = true;
+      document.getElementById('mfPathoFields').classList.remove('hidden');
+      if (ex.pathologyResult) document.getElementById('mf_pathoResult').value = ex.pathologyResult;
+      if (ex.pathologyStatus) setIfMatch('mf_pathoStatus', ex.pathologyStatus);
+      else if (ex.pathologyResult) setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+    }
   }
 }
 
@@ -2389,9 +2626,13 @@ function openPhotoModal(context) {
   document.getElementById('galleryInput').value = '';
   document.getElementById('mpPreviewWrap').classList.add('hidden');
   document.getElementById('mpActions').classList.add('hidden');
+  document.getElementById('mp_saveToDrive').checked = true;
+  document.getElementById('mpSaveDriveWrap').classList.toggle('hidden', context === 'detail');
   document.getElementById('mpTitle').textContent =
-    context === 'detail' ? 'افزودن عکس و مدرک به پرونده' : 'اسکن هوشمند مدرک و پاتولوژی';
+    context === 'detail' ? 'افزودن عکس و مدرک به پرونده' : 'اسکن هوشمند عکس (پرونده، کارت، پاتولوژی...)';
   document.getElementById('mpScanBtn').classList.toggle('hidden', context === 'detail');
+  if (context === 'patient') document.getElementById('mp_tag').value = 'برگه پذیرش / پرونده';
+  else if (context === 'followup' || context === 'surgery') document.getElementById('mp_tag').value = 'پاتولوژی';
   openModal('modalPhoto');
 }
 function openAiScanModal(context) {
@@ -2468,56 +2709,171 @@ async function uploadPhotoOnly() {
   } finally { setLoading(false); }
 }
 
+function fillInputIfEmpty(id, val) {
+  if (!val) return false;
+  const el = document.getElementById(id);
+  if (!el) return false;
+  if (!String(el.value || '').trim()) {
+    el.value = String(val).trim();
+    return true;
+  }
+  return false;
+}
+
+function setSelectIfEmpty(id, val) {
+  if (!val) return false;
+  const el = document.getElementById(id);
+  if (!el) return false;
+  if (!String(el.value || '').trim()) {
+    setIfMatch(id, val);
+    return !!el.value;
+  }
+  return false;
+}
+
 async function runAiScanAndMaybeUpload() {
   if (!STATE.photoBase64) return;
-  setLoading(true, 'در حال خواندن مدرک با هوش مصنوعی...');
+  setLoading(true, 'در حال استخراج اطلاعات از تصویر...');
   try {
-    const res = await apiCall('aiScanDoc', { base64: STATE.photoBase64, mimeType: STATE.photoMime });
+    const res = await apiCall('aiScanDoc', {
+      base64: STATE.photoBase64,
+      mimeType: STATE.photoMime,
+      mode: STATE.photoContext
+    });
     const ex = res.extracted || {};
+    const filledLabels = [];
 
     if (STATE.photoContext === 'patient') {
-      if (ex.pathologyResult) document.getElementById('pf_pathologyResult').value = ex.pathologyResult;
-      if (ex.suggestedPathologyStatus) setIfMatch('pf_pathologyStatus', ex.suggestedPathologyStatus);
-      if (ex.historyOrFindings) {
-        const curH = document.getElementById('pf_history').value.trim();
-        document.getElementById('pf_history').value = curH ? curH + '\n' + ex.historyOrFindings : ex.historyOrFindings;
+      if (fillInputIfEmpty('pf_name', ex.name)) filledLabels.push('نام بیمار');
+      if (fillInputIfEmpty('pf_age', ex.age)) filledLabels.push('سن');
+      if (setSelectIfEmpty('pf_gender', ex.gender)) filledLabels.push('جنس');
+      if (fillInputIfEmpty('pf_phone', ex.phone)) filledLabels.push('شماره تماس');
+
+      // کد ملی و شماره پرونده
+      const nid = String(ex.nationalId || '').trim();
+      const fnum = String(ex.fileNumber || '').trim();
+      if (nid) {
+        if (fillInputIfEmpty('pf_nationalId', nid)) filledLabels.push('کد ملی');
+      } else if (fnum) {
+        if (fillInputIfEmpty('pf_nationalId', fnum)) filledLabels.push('شماره پرونده');
       }
-      if (ex.notes) {
+
+      if (setSelectIfEmpty('pf_location', ex.location)) filledLabels.push('محل ویزیت');
+      if (setSelectIfEmpty('pf_specialty', ex.specialty)) filledLabels.push('حیطه');
+      if (setSelectIfEmpty('pf_resident', ex.resident)) filledLabels.push('رزیدنت');
+      if (setSelectIfEmpty('pf_status', ex.status)) filledLabels.push('وضعیت');
+      if (setSelectIfEmpty('pf_nextAction', ex.nextAction)) filledLabels.push('اقدام بعدی');
+      if (fillInputIfEmpty('pf_surgeryDate', ex.surgeryDate)) filledLabels.push('تاریخ عمل');
+
+      if (Array.isArray(ex.procedures) && ex.procedures.length) {
+        let addedProc = false;
+        ex.procedures.forEach(pr => {
+          if (pr && !STATE.pfProcedures.includes(pr)) {
+            STATE.pfProcedures.push(pr);
+            addedProc = true;
+          }
+        });
+        if (addedProc) { renderProcTags('pf'); filledLabels.push('عمل جراحی'); }
+      }
+
+      const histText = ex.history || ex.historyOrFindings || '';
+      if (histText) {
+        const curH = document.getElementById('pf_history').value.trim();
+        document.getElementById('pf_history').value = curH ? curH + '\n' + histText : histText;
+        filledLabels.push('شرح حال / گزارش');
+      }
+      if (ex.findings) {
+        const curF = document.getElementById('pf_findings').value.trim();
+        document.getElementById('pf_findings').value = curF ? curF + '\n' + ex.findings : ex.findings;
+        filledLabels.push('یافته‌های عمل');
+      }
+      if (ex.pathologyResult) {
+        document.getElementById('pf_pathologyResult').value = ex.pathologyResult;
+        filledLabels.push('پاتولوژی');
+      }
+      const pStatus = ex.suggestedPathologyStatus || ex.pathologyStatus;
+      if (pStatus) setIfMatch('pf_pathologyStatus', pStatus);
+
+      const noteParts = [];
+      if (nid && fnum && fnum !== nid) noteParts.push('شماره پرونده: ' + fnum);
+      if (ex.notes) noteParts.push(ex.notes);
+      if (noteParts.length) {
         const curN = document.getElementById('pf_notes').value.trim();
-        document.getElementById('pf_notes').value = curN ? curN + '\n' + ex.notes : ex.notes;
+        const combined = noteParts.join(' | ');
+        document.getElementById('pf_notes').value = curN ? curN + '\n' + combined : combined;
+        if (nid && fnum && fnum !== nid) filledLabels.push('شماره پرونده');
+      }
+
+      if (filledLabels.length) {
+        const trEl = document.getElementById('pfTranscript');
+        trEl.textContent = 'استخراج‌شده از تصویر: ' + filledLabels.join('، ');
+        trEl.classList.remove('hidden');
       }
     } else if (STATE.photoContext === 'surgery') {
-      if (ex.pathologyResult) document.getElementById('ms_pathoResult').value = ex.pathologyResult;
-      if (ex.suggestedPathologyStatus) setIfMatch('ms_pathoStatus', ex.suggestedPathologyStatus);
-      if (ex.historyOrFindings) {
+      if (ex.pathologyResult) { document.getElementById('ms_pathoResult').value = ex.pathologyResult; filledLabels.push('پاتولوژی'); }
+      const pStatus = ex.suggestedPathologyStatus || ex.pathologyStatus;
+      if (pStatus) setIfMatch('ms_pathoStatus', pStatus);
+      const findText = ex.findings || ex.historyOrFindings || ex.history || '';
+      if (findText) {
         const curF = document.getElementById('ms_findings').value.trim();
-        document.getElementById('ms_findings').value = curF ? curF + '\n' + ex.historyOrFindings : ex.historyOrFindings;
+        document.getElementById('ms_findings').value = curF ? curF + '\n' + findText : findText;
+        filledLabels.push('یافته‌ها');
+      }
+      if (Array.isArray(ex.procedures) && ex.procedures.length) {
+        ex.procedures.forEach(pr => { if (pr && !STATE.msProcedures.includes(pr)) STATE.msProcedures.push(pr); });
+        renderProcTags('ms');
+        filledLabels.push('عمل');
       }
       if (ex.notes) {
         const curN = document.getElementById('ms_notes').value.trim();
         document.getElementById('ms_notes').value = curN ? curN + ' | ' + ex.notes : ex.notes;
       }
+    } else if (STATE.photoContext === 'followup') {
+      const pStatus = ex.suggestedPathologyStatus || ex.pathologyStatus;
+      if (ex.pathologyResult || pStatus) {
+        document.getElementById('mf_syncPatho').checked = true;
+        document.getElementById('mfPathoFields').classList.remove('hidden');
+        if (ex.pathologyResult) { document.getElementById('mf_pathoResult').value = ex.pathologyResult; filledLabels.push('پاتولوژی'); }
+        if (pStatus) setIfMatch('mf_pathoStatus', pStatus);
+        else if (ex.pathologyResult) setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+        if (!document.getElementById('mf_reason').value) setIfMatch('mf_reason', 'بررسی جواب پاتولوژی / تصویربرداری');
+      }
+      const examText = ex.historyOrFindings || ex.history || ex.findings || '';
+      if (examText) {
+        const curE = document.getElementById('mf_exam').value.trim();
+        document.getElementById('mf_exam').value = curE ? curE + '\n' + examText : examText;
+        filledLabels.push('یافته‌ها');
+      }
+      if (ex.notes) {
+        const curN = document.getElementById('mf_notes').value.trim();
+        document.getElementById('mf_notes').value = curN ? curN + ' | ' + ex.notes : ex.notes;
+      }
     }
 
-    const tag = ex.docType || document.getElementById('mp_tag').value;
-    const pid = STATE.photoContext === 'patient'
-      ? document.getElementById('pf_patientId').value.trim()
-      : (STATE.currentPatientId || '');
-    const pname = STATE.photoContext === 'patient'
-      ? (document.getElementById('pf_name').value.trim() || 'بیمار جدید')
-      : ((STATE.patients.find(x => x.patientId === pid) || {}).name || 'بیمار');
+    const shouldSaveToDrive = document.getElementById('mp_saveToDrive').checked;
+    if (shouldSaveToDrive) {
+      const tag = ex.docType || document.getElementById('mp_tag').value;
+      const pid = STATE.photoContext === 'patient'
+        ? document.getElementById('pf_patientId').value.trim()
+        : (STATE.currentPatientId || '');
+      const pname = STATE.photoContext === 'patient'
+        ? (document.getElementById('pf_name').value.trim() || ex.name || 'بیمار جدید')
+        : ((STATE.patients.find(x => x.patientId === pid) || {}).name || 'بیمار');
 
-    setLoading(true, 'متن استخراج شد؛ در حال بایگانی عکس در درایو...');
-    const up = await apiCall('uploadPhoto', {
-      base64: STATE.photoBase64, mimeType: STATE.photoMime,
-      tag, patientId: pid, patientName: pname, attachToPatient: !!pid
-    });
-    if (STATE.photoContext === 'patient' && up.entry) {
-      const prev = document.getElementById('pf_docs').value.trim();
-      document.getElementById('pf_docs').value = prev ? prev + '\n' + up.entry : up.entry;
+      setLoading(true, 'اطلاعات استخراج شد؛ در حال بایگانی عکس در درایو...');
+      const up = await apiCall('uploadPhoto', {
+        base64: STATE.photoBase64, mimeType: STATE.photoMime,
+        tag, patientId: pid, patientName: pname, attachToPatient: !!pid
+      });
+      if (STATE.photoContext === 'patient' && up.entry) {
+        const prev = document.getElementById('pf_docs').value.trim();
+        document.getElementById('pf_docs').value = prev ? prev + '\n' + up.entry : up.entry;
+      }
     }
+
     closeModal('modalPhoto');
-    showToast('اطلاعات مدرک استخراج و عکس بایگانی شد.', 'ok');
+    const summary = filledLabels.length ? filledLabels.join('، ') : 'متن مدرک';
+    showToast(shouldSaveToDrive ? `استخراج شد (${summary}) و عکس بایگانی شد.` : `استخراج شد: ${summary}`, 'ok');
   } catch (err) {
     showToast('خطا در اسکن: ' + err.message, 'err');
   } finally { setLoading(false); }
