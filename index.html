@@ -683,6 +683,51 @@
     .nav-fab-btn:active { transform: scale(0.95); }
 
     
+    
+    /* Cancel Reason UI */
+    .cancel-box {
+      background: var(--danger-soft);
+      border: 1.5px solid var(--danger-border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin: 10px 0 13px;
+    }
+    .cancel-box label { color: var(--danger) !important; }
+    .cancel-note-inline {
+      margin-top: 7px;
+      padding: 6px 9px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: 9px;
+      font-size: 12px; color: var(--danger); font-weight: 500;
+    }
+    .reason-chips {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;
+    }
+    .reason-chip {
+      padding: 4px 9px;
+      border-radius: 16px;
+      border: 1px solid var(--danger-border);
+      background: #fff;
+      color: var(--danger);
+      font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: 0.14s;
+    }
+    .reason-chip:hover { background: #FFE4E6; }
+    .reason-chip:active { transform: scale(0.96); }
+    .hero-cancel-btn {
+      width: 100%; margin-top: 8px;
+      background: rgba(254, 205, 211, 0.16);
+      border: 1px solid rgba(254, 205, 211, 0.42);
+      color: #FFE4E6;
+      border-radius: 11px; padding: 8px 10px;
+      font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: 0.15s;
+      position: relative; z-index: 2;
+    }
+    .hero-cancel-btn:active { transform: scale(0.98); background: rgba(254, 205, 211, 0.25); }
+
     /* Follow-up Sync Panel */
     .sync-panel {
       background: var(--surface-subtle);
@@ -888,6 +933,7 @@
             <button class="chip" data-filter="overdue" onclick="setFilter('overdue')">پیگیری امروز / عقب‌افتاده</button>
             <button class="chip" data-filter="patho" onclick="setFilter('patho')">منتظر پاتولوژی</button>
             <button class="chip" data-filter="waiting_or" onclick="setFilter('waiting_or')">نوبت / انتظار عمل</button>
+            <button class="chip" data-filter="self_cancel" onclick="setFilter('self_cancel')">کنسل توسط بیمار</button>
             <button class="chip" data-filter="cancelled" onclick="setFilter('cancelled')">کنسل / فوری</button>
           </div>
         </div>
@@ -1026,11 +1072,25 @@
           <div class="grid-2">
             <div class="field">
               <label>وضعیت پرونده و عمل</label>
-              <select id="pf_status"></select>
+              <select id="pf_status" onchange="onPatientStatusChange()"></select>
             </div>
             <div class="field">
               <label>اقدام بعدی / پیگیری</label>
               <select id="pf_nextAction"></select>
+            </div>
+          </div>
+          <div id="pf_cancelReasonWrap" class="cancel-box hidden">
+            <div class="field">
+              <label>دلیل کنسلی / انصراف بیمار</label>
+              <div class="reason-chips">
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'مشکل مالی / هزینه')">مشکل مالی / هزینه</button>
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'بیماری / سرماخوردگی')">بیماری / سرماخوردگی</button>
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'عدم آمادگی / ترس از عمل')">عدم آمادگی / ترس</button>
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'مشکل شخصی / تداخل زمانی')">مشکل شخصی / زمان</button>
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'انجام عمل در مرکز دیگر')">مرکز دیگر</button>
+                <button type="button" class="reason-chip" onclick="appendCancelReason('pf_cancelReason', 'پاسخ ندادن / مراجعه نکردن')">عدم مراجعه</button>
+              </div>
+              <textarea id="pf_cancelReason" style="min-height:62px;" placeholder="علت کنسل کردن نوبت عمل توسط بیمار یا مرکز را بنویسید..."></textarea>
             </div>
           </div>
           <div class="grid-2">
@@ -1270,7 +1330,20 @@
         </div>
         <div class="field">
           <label>وضعیت نوبت عمل</label>
-          <select id="ms_status"></select>
+          <select id="ms_status" onchange="onSurgeryStatusChange()"></select>
+        </div>
+      </div>
+      <div id="ms_cancelReasonWrap" class="cancel-box hidden">
+        <div class="field">
+          <label>دلیل کنسلی / تعویق عمل</label>
+          <div class="reason-chips">
+            <button type="button" class="reason-chip" onclick="appendCancelReason('ms_cancelReason', 'مشکل مالی / هزینه')">مشکل مالی</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('ms_cancelReason', 'بیماری / سرماخوردگی')">بیماری / سرماخوردگی</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('ms_cancelReason', 'عدم آمادگی / ترس از عمل')">عدم آمادگی</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('ms_cancelReason', 'مشکل شخصی / تداخل زمانی')">مشکل شخصی</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('ms_cancelReason', 'انجام عمل در مرکز دیگر')">مرکز دیگر</button>
+          </div>
+          <textarea id="ms_cancelReason" style="min-height:58px;" placeholder="علت کنسلی یا به تعویق افتادن نوبت عمل..."></textarea>
         </div>
       </div>
       <div class="grid-2">
@@ -1308,14 +1381,61 @@
       <div class="grid-2">
         <div class="field">
           <label>تصمیم / مرحله بعدی</label>
-          <select id="ms_nextStep"></select>
+          <select id="ms_nextStep" onchange="onSurgeryNextStepChange()"></select>
         </div>
         <div class="field">
-          <label>عوارض / یادداشت عمل</label>
-          <input id="ms_notes" type="text" />
+          <label>تاریخ پیگیری بعدی (اختیاری)</label>
+          <div class="date-row">
+            <input id="ms_nextFollowupDate" type="text" placeholder="در ترخیص خالی بماند" />
+            <button type="button" class="btn btn-sm btn-soft" onclick="openCal('ms_nextFollowupDate')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </button>
+          </div>
         </div>
       </div>
+      <div class="field">
+        <label>عوارض / یادداشت عمل</label>
+        <input id="ms_notes" type="text" />
+      </div>
       <button id="msSubmitBtn" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitSurgery()">ثبت عمل مجدد</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Patient Self-Cancellation -->
+  <div id="modalCancel" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <h3 id="mcTitle">ثبت کنسلی نوبت عمل توسط بیمار</h3>
+        <button class="close-x" onclick="closeModal('modalCancel')">×</button>
+      </div>
+      <input type="hidden" id="mc_surgeryRow" />
+      <div id="mcSubInfo" style="font-size:12.5px; color:var(--slate); background:var(--surface-subtle); border:1px solid var(--border); padding:9px 11px; border-radius:11px; margin-bottom:12px;"></div>
+
+      <div class="cancel-box" style="margin-top:0;">
+        <div class="field">
+          <label>دلیل کنسلی بیمار *</label>
+          <div class="reason-chips">
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'مشکل مالی / هزینه')">مشکل مالی / هزینه</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'بیماری / سرماخوردگی')">بیماری / سرماخوردگی</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'عدم آمادگی / ترس از عمل')">عدم آمادگی / ترس</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'مشکل شخصی / تداخل زمانی')">مشکل شخصی / زمان</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'انجام عمل در مرکز دیگر')">انجام در مرکز دیگر</button>
+            <button type="button" class="reason-chip" onclick="appendCancelReason('mc_reason', 'پاسخ ندادن / مراجعه نکردن')">عدم مراجعه / پاسخ نداد</button>
+          </div>
+          <textarea id="mc_reason" style="min-height:84px;" placeholder="توضیح یا دلیل کنسل کردن نوبت عمل توسط بیمار را وارد کنید..."></textarea>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>اقدام بعدی</label>
+        <select id="mc_nextAction"></select>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="submitQuickCancel()">ثبت کنسلی توسط بیمار</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalCancel')">انصراف</button>
+      </div>
     </div>
   </div>
 
@@ -1755,6 +1875,7 @@ function populateAllDropdowns() {
   fillSelect('ms_procSelect', L.procedures, '+ افزودن عمل از لیست...');
   fillSelect('ms_pathoStatus', L.pathologyStatuses);
   fillSelect('ms_nextStep', L.surgeryNextSteps);
+  fillSelect('mc_nextAction', L.nextActions, '— انتخاب کنید —');
 }
 
 // =========================================================================
@@ -1793,12 +1914,29 @@ function isPatientPathoPending(p) {
     (s.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' || (!s.pathologyStatus && s.nextStep === 'انتظار جواب پاتولوژی'))
   );
 }
+function isPatientSelfCancelled(p) {
+  if (String(p.status || '').includes('توسط بیمار')) return true;
+  return STATE.surgeries.some(s =>
+    ((p.patientId && s.patientId === p.patientId) || s.patientName === p.name) &&
+    String(s.status || '').includes('توسط بیمار')
+  );
+}
+
+function getScheduledRepeatSurgery(p) {
+  const list = STATE.surgeries.filter(s =>
+    ((p.patientId && s.patientId === p.patientId) || s.patientName === p.name) &&
+    s.status === 'نوبت داده شده'
+  );
+  return list.length ? list[list.length - 1] : null;
+}
+
 function isPatientOverdue(p) {
   const d = normalizeDateForCompare(p.nextFollowupDate);
   if (!d) return false;
   const st = String(p.status || '');
-  if (st.includes('ترخیص نهایی') || st.includes('انصراف')) return false;
+  if (st.includes('ترخیص نهایی') || st.includes('انصراف') || st.includes('توسط بیمار')) return false;
 
+  // بررسی فالوآپ‌های ثبت‌شده
   const pFollowups = STATE.followups.filter(f =>
     (p.patientId && f.patientId === p.patientId) || f.patientName === p.name
   );
@@ -1819,13 +1957,45 @@ function isPatientOverdue(p) {
   const lastFuCol = normalizeDateForCompare(p.lastFollowupDate);
   if (lastFuCol && lastFuCol >= d) return false;
 
+  // بررسی اعمال مجدد و تاریخ عمل (اگر پس از تاریخ پیگیری، عمل انجام شده یا نوبت عمل ثبت شده باشد دیگر عقب‌افتاده نیست)
+  const pSurgeries = STATE.surgeries.filter(s =>
+    (p.patientId && s.patientId === p.patientId) || s.patientName === p.name
+  );
+  if (pSurgeries.length) {
+    let latestSurg = pSurgeries[pSurgeries.length - 1];
+    let maxSurgDate = '';
+    pSurgeries.forEach(s => {
+      const sst = String(s.status || '');
+      if (sst === 'انجام شد' || sst === 'نوبت داده شده') {
+        const sd = normalizeDateForCompare(s.date);
+        if (sd && (!maxSurgDate || sd >= maxSurgDate)) {
+          maxSurgDate = sd;
+          latestSurg = s;
+        }
+      }
+    });
+    if (latestSurg && latestSurg.status === 'انجام شد' && String(latestSurg.nextStep || '').includes('ترخیص نهایی')) return false;
+    if (maxSurgDate && maxSurgDate >= d) return false;
+  }
+
+  const lastSurgCol = normalizeDateForCompare(p.lastSurgeryDate);
+  if (lastSurgCol && lastSurgCol >= d) return false;
+
+  const firstSurgCol = normalizeDateForCompare(p.surgeryDate);
+  if (firstSurgCol && firstSurgCol >= d && (st.includes('نوبت عمل') || st.includes('عمل انجام شد'))) return false;
+
   return d <= normalizeDateForCompare(todayJalaliStr());
 }
+
 function isPatientUrgent(p) {
-  return (p.status || '').includes('کنسل') || (p.nextAction || '').includes('فوری');
+  const st = String(p.status || '');
+  if (st.includes('توسط بیمار')) return false;
+  return st.includes('کنسل') || (p.nextAction || '').includes('فوری');
 }
+
 function isPatientWaitingOR(p) {
-  return p.status === 'در انتظار نوبت اتاق عمل' || p.status === 'نوبت عمل داده شده';
+  if (p.status === 'در انتظار نوبت اتاق عمل' || p.status === 'نوبت عمل داده شده') return true;
+  return !!getScheduledRepeatSurgery(p);
 }
 
 function renderBriefingStrip() {
@@ -1905,9 +2075,10 @@ function renderPatients() {
     if (STATE.filter === 'overdue' && !isPatientOverdue(p)) return false;
     if (STATE.filter === 'patho' && !isPatientPathoPending(p)) return false;
     if (STATE.filter === 'waiting_or' && !isPatientWaitingOR(p)) return false;
+    if (STATE.filter === 'self_cancel' && !isPatientSelfCancelled(p)) return false;
     if (STATE.filter === 'cancelled' && !isPatientUrgent(p)) return false;
     if (q) {
-      const hay = [p.name, p.nationalId, p.phone, p.procedure, p.history, p.patientId, p.resident, p.location].join(' ').toLowerCase();
+      const hay = [p.name, p.nationalId, p.phone, p.procedure, p.history, p.cancelReason, p.patientId, p.resident, p.location].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1923,9 +2094,10 @@ function renderPatients() {
     const overdue = isPatientOverdue(p);
     const patho = isPatientPathoPending(p);
     const urgent = isPatientUrgent(p);
+    const selfCan = isPatientSelfCancelled(p);
     const done = (p.status || '').includes('ترخیص نهایی');
-    const cardCls = urgent || overdue ? 'urgent' : (patho ? 'warn' : (done ? 'done' : ''));
-    const avCls = urgent || overdue ? 'av-danger' : (patho ? 'av-warn' : (done ? 'av-success' : ''));
+    const cardCls = urgent || overdue ? 'urgent' : (patho || selfCan ? 'warn' : (done ? 'done' : ''));
+    const avCls = urgent || overdue ? 'av-danger' : (patho || selfCan ? 'av-warn' : (done ? 'av-success' : ''));
 
     return `
       <div class="card p-card ${cardCls}" onclick="openPatientDetail('${escapeHtml(p.patientId)}')">
@@ -1947,12 +2119,13 @@ function renderPatients() {
                 <span>${escapeHtml(p.procedure)}</span>
               </div>` : ''}
             <div class="badges">
-              ${p.status ? `<span class="badge ${urgent ? 'b-danger' : (done ? 'b-success' : 'b-navy')}"><span class="dot"></span>${escapeHtml(p.status)}</span>` : ''}
+              ${p.status ? `<span class="badge ${urgent ? 'b-danger' : (selfCan ? 'b-warn' : (done ? 'b-success' : 'b-navy'))}"><span class="dot"></span>${escapeHtml(p.status)}</span>` : ''}
               ${patho ? `<span class="badge b-warn"><span class="dot"></span>منتظر پاتولوژی</span>` : ''}
-              ${overdue ? `<span class="badge b-danger">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : (p.nextFollowupDate && p.nextFollowupDate !== '-' ? `<span class="badge b-gray">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : '')}
+              ${overdue ? `<span class="badge b-danger">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : (p.nextFollowupDate && p.nextFollowupDate !== '-' && !done && !selfCan ? `<span class="badge b-gray">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : '')}
               ${Number(p.surgeryCount) > 0 ? `<span class="badge b-indigo">${escapeHtml(p.surgeryCount)} عمل</span>` : ''}
               ${p.resident ? `<span class="badge b-gray">${escapeHtml(p.resident)}</span>` : ''}
             </div>
+            ${p.cancelReason ? `<div class="cancel-note-inline">دلیل کنسلی: ${escapeHtml(p.cancelReason)}</div>` : ''}
           </div>
         </div>
       </div>`;
@@ -2023,6 +2196,7 @@ function renderPatientDetail(patientId) {
           <span class="badge ${p.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' ? 'b-warn' : (p.pathologyStatus === 'پاتو ارسال شد - جواب دارد' ? 'b-success' : 'b-gray')}">${escapeHtml(p.pathologyStatus || 'ثبت نشده')}</span>
         </div>
         ${p.pathologyResult ? `<p style="margin:6px 0 12px; white-space:pre-wrap;">${escapeHtml(p.pathologyResult)}</p>` : ''}
+        ${p.cancelReason ? `<div class="cancel-box" style="margin:12px 0 8px;"><div style="font-weight:800; color:var(--danger); font-size:13px; margin-bottom:3px;">دلیل کنسلی / انصراف بیمار</div><p style="margin:0; white-space:pre-wrap; color:var(--obsidian); font-size:13px;">${escapeHtml(p.cancelReason)}</p></div>` : ''}
         ${p.notes ? `<div style="font-weight:800; color:var(--navy); font-size:13.5px; margin:12px 0 5px;">یادداشت شخصی</div><p style="margin:0; white-space:pre-wrap; color:var(--slate);">${escapeHtml(p.notes)}</p>` : ''}
       </div>`;
   } else if (STATE.detailTab === 'surgeries') {
@@ -2045,6 +2219,7 @@ function renderPatientDetail(patientId) {
           ${s.findings ? `<div style="font-size:13px; margin-top:6px;"><strong>یافته‌ها:</strong> ${escapeHtml(s.findings)}</div>` : ''}
           ${s.pathologyStatus || s.pathologyResult ? `<div style="font-size:13px; margin-top:6px;"><strong>پاتولوژی:</strong> ${escapeHtml(s.pathologyStatus || '')} ${s.pathologyResult ? '— ' + escapeHtml(s.pathologyResult) : ''}</div>` : ''}
           ${s.nextStep ? `<div style="font-size:12px; margin-top:7px; color:var(--muted);">مرحله بعدی: ${escapeHtml(s.nextStep)}</div>` : ''}
+          ${s.cancelReason ? `<div class="cancel-note-inline">دلیل کنسلی: ${escapeHtml(s.cancelReason)}</div>` : ''}
           ${s.notes ? `<div style="font-size:12px; margin-top:4px; color:var(--muted);">یادداشت: ${escapeHtml(s.notes)}</div>` : ''}
         </div>
       </div>`).join('') + `</div>` : `<div class="empty-state">عمل مجددی (نوبت دوم به بعد) برای این بیمار ثبت نشده است.</div>`;
@@ -2118,6 +2293,11 @@ function renderPatientDetail(patientId) {
         <button class="hero-btn" onclick="openSurgeryModal()">+ عمل مجدد</button>
         <button class="hero-btn" onclick="openPhotoModal('detail')">+ مدرک</button>
       </div>
+      ${isPatientWaitingOR(p) ? `
+        <button class="hero-cancel-btn" onclick="openCancelModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          <span>کنسل کردن نوبت عمل توسط بیمار (ثبت دلیل)</span>
+        </button>` : ''}
     </div>
 
     <div class="seg-tabs">
@@ -2164,7 +2344,7 @@ function removeProc(prefix, idx) {
 
 function openNewPatientForm() {
   document.getElementById('patientFormTitle').textContent = 'ثبت بیمار جدید';
-  ['pf_patientId','pf_docs','pf_name','pf_age','pf_phone','pf_nationalId','pf_history','pf_nextFollowupDate','pf_surgeryDate','pf_findings','pf_pathologyResult','pf_notes'].forEach(id => {
+  ['pf_patientId','pf_docs','pf_name','pf_age','pf_phone','pf_nationalId','pf_history','pf_nextFollowupDate','pf_surgeryDate','pf_findings','pf_pathologyResult','pf_notes','pf_cancelReason'].forEach(id => {
     document.getElementById(id).value = '';
   });
   ['pf_location','pf_gender','pf_specialty','pf_resident','pf_status','pf_nextAction','pf_pathologyStatus'].forEach(id => {
@@ -2174,6 +2354,7 @@ function openNewPatientForm() {
   document.getElementById('pfTranscript').classList.add('hidden');
   STATE.pfProcedures = [];
   renderProcTags('pf');
+  onPatientStatusChange();
   showView('patientForm');
 }
 
@@ -2201,9 +2382,11 @@ function editCurrentPatient() {
   document.getElementById('pf_pathologyStatus').value = p.pathologyStatus || '';
   document.getElementById('pf_pathologyResult').value = p.pathologyResult || '';
   document.getElementById('pf_notes').value = p.notes || '';
+  document.getElementById('pf_cancelReason').value = p.cancelReason || '';
   document.getElementById('pfTranscript').classList.add('hidden');
   STATE.pfProcedures = p.procedure ? String(p.procedure).split(/,|،/).map(s => s.trim()).filter(Boolean) : [];
   renderProcTags('pf');
+  onPatientStatusChange();
   showView('patientForm');
 }
 
@@ -2236,7 +2419,8 @@ async function submitPatientForm() {
     findings: document.getElementById('pf_findings').value.trim(),
     pathologyStatus: document.getElementById('pf_pathologyStatus').value,
     pathologyResult: document.getElementById('pf_pathologyResult').value.trim(),
-    notes: document.getElementById('pf_notes').value.trim()
+    notes: document.getElementById('pf_notes').value.trim(),
+    cancelReason: document.getElementById('pf_cancelReason').value.trim()
   };
 
   setLoading(true, 'در حال ذخیره در گوگل شیت...');
@@ -2494,10 +2678,13 @@ function openSurgeryModal() {
   document.getElementById('ms_pathoStatus').value = '';
   document.getElementById('ms_pathoResult').value = '';
   document.getElementById('ms_nextStep').value = '';
+  document.getElementById('ms_nextFollowupDate').value = '';
   document.getElementById('ms_notes').value = '';
+  document.getElementById('ms_cancelReason').value = '';
   document.getElementById('msTranscript').classList.add('hidden');
   STATE.msProcedures = [];
   renderProcTags('ms');
+  onSurgeryStatusChange();
   openModal('modalSurgery');
 }
 
@@ -2522,10 +2709,13 @@ function editSurgery(rowNumber) {
   document.getElementById('ms_pathoResult').value = s.pathologyResult || '';
   document.getElementById('ms_nextStep').value = '';
   setIfMatch('ms_nextStep', s.nextStep);
+  document.getElementById('ms_nextFollowupDate').value = '';
   document.getElementById('ms_notes').value = s.notes || '';
+  document.getElementById('ms_cancelReason').value = s.cancelReason || '';
   document.getElementById('msTranscript').classList.add('hidden');
   STATE.msProcedures = s.procedure ? String(s.procedure).split(/,|،/).map(x => x.trim()).filter(Boolean) : [];
   renderProcTags('ms');
+  onSurgeryStatusChange();
   openModal('modalSurgery');
 }
 
@@ -2546,7 +2736,9 @@ async function submitSurgery() {
     pathologyStatus: document.getElementById('ms_pathoStatus').value,
     pathologyResult: document.getElementById('ms_pathoResult').value.trim(),
     nextStep: document.getElementById('ms_nextStep').value,
-    notes: document.getElementById('ms_notes').value.trim()
+    nextFollowupDate: document.getElementById('ms_nextFollowupDate').value.trim(),
+    notes: document.getElementById('ms_notes').value.trim(),
+    cancelReason: document.getElementById('ms_cancelReason').value.trim()
   };
   setLoading(true, isEdit ? 'در حال ذخیره تغییرات عمل...' : 'در حال ثبت عمل مجدد...');
   try {
@@ -2562,6 +2754,96 @@ async function submitSurgery() {
     if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
       enqueueOffline('addSurgery', payload, (isEdit ? 'ویرایش عمل: ' : 'عمل مجدد: ') + p.name);
       closeModal('modalSurgery');
+      showToast('در صف آفلاین ذخیره شد.', 'ok');
+    }
+  }
+}
+
+function appendCancelReason(inputId, text) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const cur = String(el.value || '').trim();
+  if (!cur) el.value = text;
+  else if (!cur.includes(text)) el.value = cur + ' - ' + text;
+  el.focus();
+}
+
+function onPatientStatusChange() {
+  const st = String(document.getElementById('pf_status').value || '');
+  const reasonVal = String(document.getElementById('pf_cancelReason').value || '').trim();
+  const show = st.includes('کنسل') || st.includes('انصراف') || reasonVal !== '';
+  document.getElementById('pf_cancelReasonWrap').classList.toggle('hidden', !show);
+  if (st.includes('توسط بیمار') || st.includes('انصراف')) {
+    if (!document.getElementById('pf_nextAction').value) {
+      setIfMatch('pf_nextAction', 'نیاز به اقدام ندارد');
+    }
+    document.getElementById('pf_nextFollowupDate').value = '';
+  }
+}
+
+function onSurgeryStatusChange() {
+  const st = String(document.getElementById('ms_status').value || '');
+  const reasonVal = String(document.getElementById('ms_cancelReason').value || '').trim();
+  const show = st.includes('کنسل') || st.includes('تعویق') || reasonVal !== '';
+  document.getElementById('ms_cancelReasonWrap').classList.toggle('hidden', !show);
+}
+
+function onSurgeryNextStepChange() {
+  const ns = String(document.getElementById('ms_nextStep').value || '');
+  if (ns.includes('ترخیص نهایی')) {
+    document.getElementById('ms_nextFollowupDate').value = '';
+  }
+}
+
+function openCancelModal() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const schedRepeat = getScheduledRepeatSurgery(p);
+  document.getElementById('mc_surgeryRow').value = schedRepeat ? String(schedRepeat.rowNumber) : '';
+  document.getElementById('mcTitle').textContent = 'کنسلی نوبت عمل — ' + p.name;
+  const procTxt = schedRepeat ? (schedRepeat.procedure || 'عمل مجدد') : (p.procedure || 'عمل پیشنهادی');
+  const dateTxt = schedRepeat ? (schedRepeat.date || 'ثبت‌نشده') : (p.surgeryDate || 'ثبت‌نشده');
+  document.getElementById('mcSubInfo').textContent =
+    (schedRepeat ? `نوبت عمل مجدد: ${procTxt} (تاریخ: ${dateTxt})` : `عمل برنامه‌ریزی‌شده: ${procTxt} (تاریخ: ${dateTxt})`);
+  document.getElementById('mc_reason').value = (schedRepeat ? schedRepeat.cancelReason : p.cancelReason) || '';
+  document.getElementById('mc_nextAction').value = '';
+  setIfMatch('mc_nextAction', 'نیاز به اقدام ندارد');
+  openModal('modalCancel');
+}
+
+async function submitQuickCancel() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const reason = document.getElementById('mc_reason').value.trim();
+  if (!reason) {
+    showToast('لطفاً دلیل کنسلی بیمار را انتخاب یا تایپ کنید.', 'err');
+    return;
+  }
+  const sRowVal = document.getElementById('mc_surgeryRow').value.trim();
+  const nextAction = document.getElementById('mc_nextAction').value || 'نیاز به اقدام ندارد';
+
+  const payload = {
+    patientId: p.patientId,
+    patientName: p.name,
+    surgeryRowNumber: sRowVal ? parseInt(sRowVal, 10) : null,
+    status: 'کنسل شده توسط بیمار',
+    nextAction: nextAction,
+    cancelReason: reason
+  };
+
+  setLoading(true, 'در حال ثبت کنسلی بیمار...');
+  try {
+    await apiCall('markCancelled', payload);
+    closeModal('modalCancel');
+    await syncFromServer(false);
+    setLoading(false);
+    showToast('کنسلی توسط بیمار با دلیل ثبت شد.', 'ok');
+    renderPatientDetail(p.patientId);
+  } catch (err) {
+    setLoading(false);
+    if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
+      enqueueOffline('markCancelled', payload, 'کنسلی بیمار: ' + p.name);
+      closeModal('modalCancel');
       showToast('در صف آفلاین ذخیره شد.', 'ok');
     }
   }
