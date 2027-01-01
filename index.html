@@ -686,6 +686,146 @@
     
     
     
+    
+    /* Pathology Hub, Quick Banner, Clinical Chips & Full-Screen Reader */
+    .hero-actions-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-top: 14px; position: relative; z-index: 2;
+    }
+    @media (max-width: 390px) {
+      .hero-actions-4 { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    }
+    .patho-quick-banner {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EEF4FC 100%);
+      border: 1.5px solid #C9D8EE;
+      border-right: 4px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .patho-quick-banner.is-pending {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      border-right-color: var(--warn);
+    }
+    .patho-quick-banner.is-ready {
+      background: linear-gradient(135deg, #F0FDF9 0%, #ECFDF5 100%);
+      border-color: var(--success-border);
+      border-right-color: var(--success);
+    }
+    .patho-preview-text {
+      direction: ltr; text-align: left;
+      font-size: 12.5px; line-height: 1.6; color: var(--obsidian);
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(15, 37, 64, 0.08);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin: 9px 0 10px;
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .patho-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .patho-card.is-ready { border-top: 3px solid var(--success); }
+    .patho-card.is-pending { border-top: 3px solid var(--warn); }
+    .patho-chips {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      direction: ltr; justify-content: flex-start;
+      margin: 9px 0 8px;
+    }
+    .pchip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pchip-navy { background: var(--navy-soft); color: var(--navy); border-color: #C9D8EE; }
+    .pchip-green { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .pchip-red { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
+    .pchip-amber { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+
+    .patho-formatted {
+      direction: ltr; text-align: left;
+      background: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      border-left: 3.5px solid var(--navy);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 8px 0 11px;
+      font-size: 13px; line-height: 1.72;
+      color: var(--obsidian);
+      word-break: break-word;
+    }
+    .patho-line { margin-bottom: 5px; }
+    .patho-line:last-child { margin-bottom: 0; }
+    .patho-line-head {
+      font-weight: 800; color: var(--navy);
+      margin-top: 9px; margin-bottom: 4px;
+      padding-top: 7px;
+      border-top: 1px dashed #DCE5F2;
+    }
+    .patho-line-head:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    .patho-actions-row {
+      display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px;
+    }
+    .patho-actions-row .btn { flex: 1; min-width: 96px; }
+
+    /* Full-Screen Clinical Reader Modal */
+    .reader-modal {
+      width: 100%; max-width: 740px;
+      height: 92vh; max-height: 92vh;
+      display: flex; flex-direction: column;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 12px 16px calc(16px + var(--safe-bottom));
+      box-shadow: var(--shadow-lg);
+      animation: fadeUp 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .reader-modal { border-radius: 22px; height: 86vh; padding: 18px 22px; }
+    }
+    .reader-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .reader-body {
+      flex: 1; overflow-y: auto;
+      padding: 4px 2px 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .reader-text {
+      direction: ltr; text-align: left;
+      background: #FCFDFE;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--navy);
+      border-radius: 14px;
+      padding: 16px 16px;
+      line-height: 1.85;
+      color: var(--obsidian);
+      word-break: break-word;
+    }
+    .tab-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      margin-right: 4px; vertical-align: middle;
+    }
+    .tab-dot-warn { background: var(--warn); }
+    .tab-dot-ok { background: var(--success); }
+
     /* Pathology Viewer & Multi-Page Scan Preview */
     .patho-box {
       direction: ltr; text-align: left;
@@ -1567,6 +1707,89 @@
     </div>
   </div>
 
+  <!-- MODAL: Full-Screen Clinical Pathology Reader -->
+  <div id="modalPathoReader" class="modal-backdrop hidden">
+    <div class="reader-modal">
+      <div class="sheet-handle"></div>
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div style="min-width:0;">
+          <h3 id="mprTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">مطالعه کامل پاتولوژی</h3>
+          <div id="mprSub" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <button class="close-x" onclick="closeModal('modalPathoReader')">×</button>
+      </div>
+
+      <div class="reader-toolbar">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="btn btn-sm btn-outline" style="padding:5px 10px;" onclick="adjustReaderFont(-1)">A-</button>
+          <span id="mprFontLabel" class="mono" style="font-size:11.5px; color:var(--muted); min-width:36px; text-align:center;">14px</span>
+          <button type="button" class="btn btn-sm btn-outline" style="padding:5px 10px;" onclick="adjustReaderFont(1)">A+</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn btn-sm btn-soft" onclick="copyReaderPathology()">کپی متن کامل</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="editFromReader()">ویرایش / اسکن</button>
+        </div>
+      </div>
+
+      <div class="reader-body">
+        <div id="mprStatusRow" style="margin-bottom:8px;"></div>
+        <div id="mprChips" class="patho-chips"></div>
+        <div id="mprText" class="reader-text"></div>
+        <div id="mprDocsWrap" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Pathology Edit & AI Scan -->
+  <div id="modalPathoEdit" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <h3 id="mpeTitle">ثبت / ویرایش پاتولوژی</h3>
+        <button class="close-x" onclick="closeModal('modalPathoEdit')">×</button>
+      </div>
+      <input type="hidden" id="mpe_docs" />
+
+      <div class="ai-studio" style="padding:11px; margin-bottom:13px;">
+        <div class="ai-btns">
+          <button type="button" class="ai-btn" onclick="openAiScanModal('patho')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>اسکن برگه پاتولوژی</span>
+          </button>
+          <button id="mpeVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('patho')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            <span>ثبت صوتی پاتولوژی</span>
+          </button>
+        </div>
+        <div id="mpeRecTimer" class="mono" style="font-size:12px; color:#FCA5A5; margin-top:4px; text-align:center;"></div>
+        <div id="mpeTranscript" class="ai-transcript hidden"></div>
+      </div>
+
+      <div class="field" id="mpeTargetWrap">
+        <label>پاتولوژی مربوط به کدام عمل است؟</label>
+        <select id="mpe_target" onchange="onPathoEditTargetChange()"></select>
+      </div>
+
+      <div class="field">
+        <label>وضعیت پاتولوژی</label>
+        <select id="mpe_status"></select>
+      </div>
+
+      <div class="field">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+          <label style="margin-bottom:0;">متن کامل جواب پاتولوژی (بخش Diagnosis)</label>
+          <button type="button" style="background:none; border:none; color:var(--danger); font-size:11.5px; font-weight:700; cursor:pointer; padding:2px 6px;" onclick="clearPathoEditText()">پاک کردن متن</button>
+        </div>
+        <textarea id="mpe_result" class="patho-textarea" style="min-height:175px !important;" placeholder="متن کامل بخش Diagnosis (تمام کانتینرها، مارجین‌ها، غدد لنفاوی، LVI/PNI/ENE، pTNM...)"></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitPathoEdit()">ذخیره پاتولوژی در پرونده</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalPathoEdit')">انصراف</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Photo Upload / AI Document Scan -->
   <div id="modalPhoto" class="modal-backdrop hidden">
     <div class="modal">
@@ -1845,7 +2068,10 @@ const STATE = {
   audioChunks: [],
   recMode: null,
   recInterval: null,
-  recSeconds: 0
+  recSeconds: 0,
+  readerTarget: null,
+  readerText: '',
+  readerFontSize: parseInt(localStorage.getItem('ent_patho_font_v1') || '14', 10) || 14
 };
 
 function escapeHtml(s) {
@@ -2124,6 +2350,7 @@ function populateAllDropdowns() {
   fillSelect('ms_pathoStatus', L.pathologyStatuses);
   fillSelect('ms_nextStep', L.surgeryNextSteps);
   fillSelect('mc_nextAction', L.nextActions, '— انتخاب کنید —');
+  fillSelect('mpe_status', L.pathologyStatuses);
 }
 
 // =========================================================================
@@ -2326,7 +2553,11 @@ function renderPatients() {
     if (STATE.filter === 'self_cancel' && !isPatientSelfCancelled(p)) return false;
     if (STATE.filter === 'cancelled' && !isPatientUrgent(p)) return false;
     if (q) {
-      const hay = [p.name, p.nationalId, p.phone, p.procedure, p.history, p.cancelReason, p.patientId, p.resident, p.location].join(' ').toLowerCase();
+      const surgPathos = STATE.surgeries
+        .filter(s => (p.patientId && s.patientId === p.patientId) || s.patientName === p.name)
+        .map(s => (s.pathologyResult || '') + ' ' + (s.procedure || ''))
+        .join(' ');
+      const hay = [p.name, p.nationalId, p.phone, p.procedure, p.history, p.pathologyResult, surgPathos, p.cancelReason, p.patientId, p.resident, p.location].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -2368,7 +2599,7 @@ function renderPatients() {
               </div>` : ''}
             <div class="badges">
               ${p.status ? `<span class="badge ${urgent ? 'b-danger' : (selfCan ? 'b-warn' : (done ? 'b-success' : 'b-navy'))}"><span class="dot"></span>${escapeHtml(p.status)}</span>` : ''}
-              ${patho ? `<span class="badge b-warn"><span class="dot"></span>منتظر پاتولوژی</span>` : ''}
+              ${patho ? `<span class="badge b-warn"><span class="dot"></span>منتظر پاتولوژی</span>` : (hasAnyPathologyResult(p) ? `<span class="badge b-success">جواب پاتولوژی</span>` : '')}
               ${overdue ? `<span class="badge b-danger">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : (p.nextFollowupDate && p.nextFollowupDate !== '-' && !done && !selfCan ? `<span class="badge b-gray">پیگیری: ${escapeHtml(p.nextFollowupDate)}</span>` : '')}
               ${Number(p.surgeryCount) > 0 ? `<span class="badge b-indigo">${escapeHtml(p.surgeryCount)} عمل</span>` : ''}
               ${p.resident ? `<span class="badge b-gray">${escapeHtml(p.resident)}</span>` : ''}
@@ -2381,7 +2612,7 @@ function renderPatients() {
 }
 
 // =========================================================================
-// 8. پرونده کامل بیمار (Hero + Timeline)
+// 8. پرونده کامل بیمار، تب اختصاصی پاتولوژی و مطالعه‌گر تمام‌صفحه
 // =========================================================================
 function parseDocsList(docsStr) {
   if (!docsStr) return [];
@@ -2390,6 +2621,360 @@ function parseDocsList(docsStr) {
     if (parts.length >= 2) return { tag: parts[0].trim(), url: parts.slice(1).join('|').trim() };
     return { tag: 'مدرک / تصویر', url: line };
   });
+}
+
+function getAllPatientDocs(p, pSurgeries, pFollowups) {
+  const seen = new Set();
+  const out = [];
+  const pushDocs = (str, sourceLabel) => {
+    parseDocsList(str).forEach(d => {
+      if (!d.url || seen.has(d.url)) return;
+      seen.add(d.url);
+      out.push({ tag: d.tag, url: d.url, source: sourceLabel });
+    });
+  };
+  pushDocs(p.docs, 'پرونده اصلی');
+  (pSurgeries || []).forEach(s => pushDocs(s.docs, `عمل نوبت ${s.surgeryOrder || ''}`));
+  (pFollowups || []).forEach(f => pushDocs(f.docs, `فالوآپ ${f.date || ''}`));
+  return out;
+}
+
+function hasAnyPathologyResult(p) {
+  if (String(p.pathologyResult || '').trim() || p.pathologyStatus === 'پاتو ارسال شد - جواب دارد') return true;
+  return STATE.surgeries.some(s =>
+    ((p.patientId && s.patientId === p.patientId) || s.patientName === p.name) &&
+    (String(s.pathologyResult || '').trim() !== '' || s.pathologyStatus === 'پاتو ارسال شد - جواب دارد')
+  );
+}
+
+function buildPatientPathologyEntries(p, pSurgeries) {
+  const entries = [];
+  // اعمال مجدد (جدیدترین بالا)
+  (pSurgeries || []).slice().reverse().forEach(s => {
+    const st = String(s.pathologyStatus || '').trim();
+    const res = String(s.pathologyResult || '').trim();
+    const isPending = (st === 'پاتو ارسال شد - منتظر جواب') || (!st && s.nextStep === 'انتظار جواب پاتولوژی');
+    entries.push({
+      target: 'surgery:' + s.rowNumber,
+      rowNumber: s.rowNumber,
+      title: `عمل مجدد (نوبت ${s.surgeryOrder || '۲'})`,
+      date: s.date || '-',
+      procedure: s.procedure || 'عمل ثبت‌شده',
+      status: st || (isPending ? 'پاتو ارسال شد - منتظر جواب' : (res ? 'پاتو ارسال شد - جواب دارد' : 'ثبت نشده')),
+      result: res,
+      isPending: isPending,
+      hasResult: res !== ''
+    });
+  });
+
+  // عمل اول
+  const st1 = String(p.pathologyStatus || '').trim();
+  const res1 = String(p.pathologyResult || '').trim();
+  const isPend1 = st1 === 'پاتو ارسال شد - منتظر جواب';
+  entries.push({
+    target: 'first',
+    rowNumber: p.rowNumber,
+    title: 'عمل اول (پرونده اصلی)',
+    date: p.surgeryDate || p.visitDate || '-',
+    procedure: p.procedure || 'ثبت‌نشده',
+    status: st1 || (res1 ? 'پاتو ارسال شد - جواب دارد' : 'ثبت نشده'),
+    result: res1,
+    isPending: isPend1,
+    hasResult: res1 !== ''
+  });
+
+  return entries;
+}
+
+function extractPathologyChips(text) {
+  if (!text) return [];
+  const t = String(text);
+  const chips = [];
+
+  // pTNM Stage
+  const tnm = t.match(/\b[yp]?T[0-4xX][a-d]?(?:\s*[yp]?N[0-3xX][a-c]?)?(?:\s*[yp]?M[01xX])?\b/g);
+  if (tnm && tnm.length) {
+    const uniqueTnm = [...new Set(tnm.map(x => x.replace(/\s+/g, '')))].slice(0, 2);
+    uniqueTnm.forEach(st => chips.push({ label: st, cls: 'pchip-navy' }));
+  }
+
+  // Margins
+  const marginSeg = t.match(/margins?[^.\n;]{0,55}/i)?.[0] || '';
+  if (marginSeg) {
+    if (/(free|negative|uninvolved|clear)/i.test(marginSeg) && !/(involved|positive)/i.test(marginSeg)) {
+      chips.push({ label: 'Margins: Free', cls: 'pchip-green' });
+    } else if (/close/i.test(marginSeg)) {
+      chips.push({ label: 'Margin: Close', cls: 'pchip-amber' });
+    } else if (/(involved|positive|present)/i.test(marginSeg)) {
+      chips.push({ label: 'Margin: Involved', cls: 'pchip-red' });
+    }
+  }
+
+  // Lymph Nodes ratio (e.g., 2/14 or 0/18)
+  const lnRatio = t.match(/(?:lymph\s*nodes?|LN|metasta[a-z]+)[^.\n;]{0,45}?(\d+\s*\/\s*\d+)/i) || t.match(/(\d+\s*\/\s*\d+)\s*(?:lymph\s*nodes?|LN)/i);
+  if (lnRatio) {
+    const raw = lnRatio[1].replace(/\s+/g, '');
+    const pos = parseInt(raw.split('/')[0], 10);
+    chips.push({ label: `LN: ${raw}`, cls: pos > 0 ? 'pchip-red' : 'pchip-green' });
+  }
+
+  // LVI
+  const lviM = t.match(/(?:LVI|lymphovascular\s+invasion)[^.\n;]{0,35}/i);
+  if (lviM) {
+    const neg = /(not\s+identified|absent|negative|none|no\b)/i.test(lviM[0]);
+    chips.push({ label: neg ? 'LVI: Negative' : 'LVI: Present', cls: neg ? 'pchip-green' : 'pchip-red' });
+  }
+
+  // PNI
+  const pniM = t.match(/(?:PNI|perineural\s+invasion)[^.\n;]{0,35}/i);
+  if (pniM) {
+    const neg = /(not\s+identified|absent|negative|none|no\b)/i.test(pniM[0]);
+    chips.push({ label: neg ? 'PNI: Negative' : 'PNI: Present', cls: neg ? 'pchip-green' : 'pchip-red' });
+  }
+
+  // ENE
+  const eneM = t.match(/(?:ENE|extranodal\s+extension|extracapsular\s+extension)[^.\n;]{0,35}/i);
+  if (eneM) {
+    const neg = /(not\s+identified|absent|negative|none|no\b)/i.test(eneM[0]);
+    chips.push({ label: neg ? 'ENE: Absent' : 'ENE: Present', cls: neg ? 'pchip-green' : 'pchip-red' });
+  }
+
+  // Differentiation / Grade
+  const gradeM = t.match(/\b(well|moderately|poorly)[\s\-]+differentiated\b/i);
+  if (gradeM) {
+    chips.push({ label: gradeM[0], cls: 'pchip-amber' });
+  }
+
+  return chips.slice(0, 6);
+}
+
+function formatPathologyHtml(text) {
+  if (!text) return '';
+  const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  return lines.map(line => {
+    const isHeader = /^(?:container\s*[a-z0-9]+|specimen\s*[a-z0-9]+|[A-H]\s*[:\)\.]|\d+\s*[\)\.]|final\s+diagnosis|diagnosis|microscopic\s+diagnosis|synoptic|comment|note|ihc|immunohistochemistry)\b/i.test(line);
+    const safe = escapeHtml(line).replace(
+      /\b(carcinoma|SCC|squamous cell carcinoma|adenocarcinoma|melanoma|lymphoma|papilloma|Warthin|pleomorphic adenoma|involved|positive for malignancy|free of tumor|uninvolved|negative for|pT[0-4][a-d]?|pN[0-3][a-c]?|ENE|LVI|PNI)\b/gi,
+      '<strong>$1</strong>'
+    );
+    return `<div class="${isHeader ? 'patho-line-head' : 'patho-line'}">${safe}</div>`;
+  }).join('');
+}
+
+async function copyPathologyText(target) {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const entries = buildPatientPathologyEntries(p, pSurgeries);
+  const entry = entries.find(e => e.target === target);
+  if (!entry || !entry.result) { showToast('متن پاتولوژی برای کپی وجود ندارد.', 'err'); return; }
+  const fullTxt = `${p.name} (${entry.title} - ${entry.date}):\n${entry.result}`;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(fullTxt);
+      showToast('متن کامل پاتولوژی کپی شد.', 'ok');
+      return;
+    }
+  } catch {}
+  prompt('متن کامل پاتولوژی را کپی کنید:', fullTxt);
+}
+
+function openPathoReader(target) {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const pFollowups = STATE.followups.filter(f => f.patientId === p.patientId || f.patientName === p.name);
+  const entries = buildPatientPathologyEntries(p, pSurgeries);
+  const entry = entries.find(e => e.target === target) || entries.find(e => e.hasResult) || entries[0];
+  if (!entry) return;
+
+  STATE.readerTarget = entry.target;
+  STATE.readerText = entry.result || '';
+
+  document.getElementById('mprTitle').textContent = `پاتولوژی — ${p.name}`;
+  document.getElementById('mprSub').textContent = `${entry.title} • ${entry.date} • ${entry.procedure}`;
+
+  const stCls = entry.isPending ? 'b-warn' : (entry.hasResult ? 'b-success' : 'b-gray');
+  document.getElementById('mprStatusRow').innerHTML =
+    `<span class="badge ${stCls}">${escapeHtml(entry.status)}</span>`;
+
+  const chips = extractPathologyChips(entry.result);
+  document.getElementById('mprChips').innerHTML = chips.map(c =>
+    `<span class="pchip ${c.cls}">${escapeHtml(c.label)}</span>`
+  ).join('');
+
+  const textEl = document.getElementById('mprText');
+  textEl.style.fontSize = STATE.readerFontSize + 'px';
+  document.getElementById('mprFontLabel').textContent = STATE.readerFontSize + 'px';
+  textEl.innerHTML = entry.result
+    ? formatPathologyHtml(entry.result)
+    : '<div style="direction:rtl; text-align:center; color:var(--muted); padding:20px 0;">هنوز متن جواب پاتولوژی برای این عمل ثبت نشده است. با دکمه «ویرایش / اسکن» بالا می‌توانید برگه پاتولوژی را اسکن یا تایپ کنید.</div>';
+
+  // عکس‌های پاتولوژی مرتبط
+  const allDocs = getAllPatientDocs(p, pSurgeries, pFollowups);
+  const pathoDocs = allDocs.filter(d => /پاتو|patho/i.test(d.tag));
+  document.getElementById('mprDocsWrap').innerHTML = pathoDocs.length ? `
+    <div style="font-weight:800; font-size:13px; color:var(--navy); margin-bottom:7px;">تصاویر برگه پاتولوژی (${pathoDocs.length})</div>
+    ${pathoDocs.map(d => `
+      <div class="doc-item">
+        <div>
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">${escapeHtml(d.tag)}</div>
+          <div style="font-size:11px; color:var(--muted);">${escapeHtml(d.source)}</div>
+        </div>
+        <a class="btn btn-sm btn-outline" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">مشاهده عکس ↗</a>
+      </div>`).join('')}
+  ` : '';
+
+  openModal('modalPathoReader');
+}
+
+function adjustReaderFont(delta) {
+  STATE.readerFontSize = Math.min(22, Math.max(11, (STATE.readerFontSize || 14) + delta));
+  localStorage.setItem('ent_patho_font_v1', String(STATE.readerFontSize));
+  document.getElementById('mprText').style.fontSize = STATE.readerFontSize + 'px';
+  document.getElementById('mprFontLabel').textContent = STATE.readerFontSize + 'px';
+}
+
+function copyReaderPathology() {
+  if (STATE.readerTarget) copyPathologyText(STATE.readerTarget);
+}
+
+function editFromReader() {
+  const target = STATE.readerTarget || 'first';
+  closeModal('modalPathoReader');
+  openPathoEditModal(target);
+}
+
+function clearPathoEditText() {
+  document.getElementById('mpe_result').value = '';
+  document.getElementById('mpe_result').focus();
+}
+
+function openPathoEditModal(preferredTarget) {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const targetSel = document.getElementById('mpe_target');
+
+  let optsHtml = `<option value="first">عمل اول (${escapeHtml(p.surgeryDate || p.visitDate || '-')}) — ${escapeHtml(p.procedure || 'تب اصلی')}</option>`;
+  pSurgeries.forEach(s => {
+    optsHtml += `<option value="surgery:${s.rowNumber}">عمل مجدد نوبت ${escapeHtml(s.surgeryOrder || '-')} (${escapeHtml(s.date || '-')}) — ${escapeHtml(s.procedure || '')}</option>`;
+  });
+  targetSel.innerHTML = optsHtml;
+  document.getElementById('mpeTargetWrap').classList.toggle('hidden', pSurgeries.length === 0);
+
+  const pending = getPendingPathologyTarget(p);
+  const chosen = preferredTarget || (pending.isPending ? pending.value : (pSurgeries.length ? 'surgery:' + pSurgeries[pSurgeries.length - 1].rowNumber : 'first'));
+  targetSel.value = chosen;
+  document.getElementById('mpeTitle').textContent = 'پاتولوژی — ' + p.name;
+  document.getElementById('mpe_docs').value = '';
+  document.getElementById('mpeTranscript').classList.add('hidden');
+  onPathoEditTargetChange();
+  openModal('modalPathoEdit');
+}
+
+function onPathoEditTargetChange() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const target = document.getElementById('mpe_target').value || 'first';
+  if (target === 'first') {
+    document.getElementById('mpe_status').value = '';
+    setIfMatch('mpe_status', p.pathologyStatus);
+    document.getElementById('mpe_result').value = p.pathologyResult || '';
+  } else if (target.startsWith('surgery:')) {
+    const sRow = parseInt(target.split(':')[1], 10);
+    const s = STATE.surgeries.find(x => Number(x.rowNumber) === sRow);
+    document.getElementById('mpe_status').value = '';
+    if (s) {
+      setIfMatch('mpe_status', s.pathologyStatus);
+      document.getElementById('mpe_result').value = s.pathologyResult || '';
+    } else {
+      document.getElementById('mpe_result').value = '';
+    }
+  }
+}
+
+async function submitPathoEdit() {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  if (!p) return;
+  const target = document.getElementById('mpe_target').value || 'first';
+  const newResult = document.getElementById('mpe_result').value.trim();
+  const newStatus = document.getElementById('mpe_status').value || (newResult ? 'پاتو ارسال شد - جواب دارد' : '');
+  const extraDocs = document.getElementById('mpe_docs').value.trim();
+
+  setLoading(true, 'در حال ذخیره پاتولوژی در گوگل شیت...');
+  try {
+    if (target === 'first') {
+      const mergedDocs = extraDocs
+        ? (p.docs ? (String(p.docs).includes(extraDocs) ? p.docs : p.docs + '\n' + extraDocs) : extraDocs)
+        : p.docs;
+      const payload = {
+        patientId: p.patientId,
+        docs: mergedDocs || '',
+        visitDate: p.visitDate || '',
+        location: p.location || '',
+        name: p.name,
+        age: p.age || '',
+        gender: p.gender || '',
+        phone: p.phone || '',
+        nationalId: p.nationalId || '',
+        specialty: p.specialty || '',
+        history: p.history || '',
+        procedure: p.procedure || '',
+        status: p.status || '',
+        nextAction: (newStatus === 'پاتو ارسال شد - جواب دارد' && p.nextAction === 'بررسی جواب آزمایش / CT / پاتولوژی') ? 'تنظیم ویزیت پس از عمل' : (p.nextAction || ''),
+        nextFollowupDate: p.nextFollowupDate || '',
+        surgeryDate: p.surgeryDate || '',
+        resident: p.resident || '',
+        findings: p.findings || '',
+        pathologyStatus: newStatus,
+        pathologyResult: newResult,
+        notes: p.notes || '',
+        cancelReason: p.cancelReason || ''
+      };
+      await apiCall('savePatient', payload);
+    } else if (target.startsWith('surgery:')) {
+      const sRow = parseInt(target.split(':')[1], 10);
+      const s = STATE.surgeries.find(x => Number(x.rowNumber) === sRow);
+      if (!s) throw new Error('عمل مورد نظر پیدا نشد.');
+      let nextStep = s.nextStep || '';
+      if (nextStep === 'انتظار جواب پاتولوژی' && newStatus === 'پاتو ارسال شد - جواب دارد') {
+        nextStep = (p.status && p.status.includes('ترخیص نهایی')) ? 'ترخیص نهایی' : 'فالوآپ پس از عمل';
+      }
+      const mergedSDocs = extraDocs
+        ? (s.docs ? (String(s.docs).includes(extraDocs) ? s.docs : s.docs + '\n' + extraDocs) : extraDocs)
+        : (s.docs || '');
+      const payload = {
+        rowNumber: s.rowNumber,
+        patientId: p.patientId,
+        patientName: p.name,
+        date: s.date || '',
+        specialty: s.specialty || '',
+        procedure: s.procedure || '',
+        status: s.status || 'انجام شد',
+        resident: s.resident || '',
+        findings: s.findings || '',
+        pathologyStatus: newStatus,
+        pathologyResult: newResult,
+        nextStep: nextStep,
+        nextFollowupDate: p.nextFollowupDate || '',
+        notes: s.notes || '',
+        docs: mergedSDocs,
+        cancelReason: s.cancelReason || ''
+      };
+      await apiCall('addSurgery', payload);
+    }
+
+    closeModal('modalPathoEdit');
+    await syncFromServer(false);
+    setLoading(false);
+    showToast('جواب پاتولوژی با موفقیت ذخیره شد.', 'ok');
+    STATE.detailTab = 'pathology';
+    renderPatientDetail(p.patientId);
+  } catch (err) {
+    setLoading(false);
+    showToast('خطا در ذخیره پاتولوژی: ' + err.message, 'err');
+  }
 }
 
 function openPatientDetail(patientId) {
@@ -2402,6 +2987,74 @@ function openPatientDetail(patientId) {
 function setDetailTab(tab) {
   STATE.detailTab = tab;
   renderPatientDetail(STATE.currentPatientId);
+}
+
+function openPathoPhotoUpload() {
+  openPhotoModal('detail');
+  document.getElementById('mp_tag').value = 'پاتولوژی';
+}
+
+function renderPathologyTab(p, pSurgeries, allDocs) {
+  const entries = buildPatientPathologyEntries(p, pSurgeries);
+  const pathoDocs = allDocs.filter(d => /پاتو|patho/i.test(d.tag));
+
+  const cardsHtml = entries.map(e => {
+    const chips = extractPathologyChips(e.result);
+    const stCls = e.isPending ? 'b-warn' : (e.hasResult ? 'b-success' : 'b-gray');
+    const cardCls = e.isPending ? 'is-pending' : (e.hasResult ? 'is-ready' : '');
+
+    return `
+      <div class="patho-card ${cardCls}">
+        <div class="p-head" style="margin-bottom:4px;">
+          <div style="font-weight:800; color:var(--navy); font-size:14.5px;">${escapeHtml(e.title)}</div>
+          <span class="badge ${stCls}">${escapeHtml(e.status)}</span>
+        </div>
+        <div class="p-meta" style="margin-bottom:6px;">
+          <span class="mono ltr">${escapeHtml(e.date)}</span>
+          <span>• ${escapeHtml(e.procedure)}</span>
+        </div>
+
+        ${chips.length ? `<div class="patho-chips">${chips.map(c => `<span class="pchip ${c.cls}">${escapeHtml(c.label)}</span>`).join('')}</div>` : ''}
+
+        ${e.hasResult
+          ? `<div class="patho-formatted">${formatPathologyHtml(e.result)}</div>`
+          : `<div style="background:var(--surface-subtle); border:1px dashed var(--border-strong); border-radius:10px; padding:12px; text-align:center; color:var(--muted); font-size:12.5px; margin:8px 0;">
+              ${e.isPending ? 'نمونه ارسال شده و هنوز جواب ثبت نشده است. با دکمه زیر می‌توانید برگه جواب را اسکن یا تایپ کنید.' : 'متن جواب پاتولوژی برای این عمل ثبت نشده است.'}
+            </div>`}
+
+        <div class="patho-actions-row">
+          ${e.hasResult ? `<button type="button" class="btn btn-sm btn-primary" onclick="openPathoReader('${escapeHtml(e.target)}')">مطالعه تمام‌صفحه</button>` : ''}
+          ${e.hasResult ? `<button type="button" class="btn btn-sm btn-soft" onclick="copyPathologyText('${escapeHtml(e.target)}')">کپی متن</button>` : ''}
+          <button type="button" class="btn btn-sm ${e.hasResult ? 'btn-outline' : 'btn-primary'}" onclick="openPathoEditModal('${escapeHtml(e.target)}')">${e.hasResult ? 'ویرایش / اسکن' : '+ اسکن / ثبت جواب'}</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="openPathoEditModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6v4l4 11a2 2 0 0 1-1.9 2.7H6.9A2 2 0 0 1 5 18L9 7V3z"/></svg>
+        <span>ثبت / اسکن جواب پاتولوژی</span>
+      </button>
+    </div>
+
+    ${cardsHtml}
+
+    <div class="card">
+      <div class="p-head" style="margin-bottom:10px;">
+        <div style="font-weight:800; color:var(--navy); font-size:13.5px;">تصاویر برگه‌های پاتولوژی (${pathoDocs.length})</div>
+        <button type="button" class="btn btn-sm btn-soft" onclick="openPathoPhotoUpload()">+ عکس پاتولوژی</button>
+      </div>
+      ${pathoDocs.length ? pathoDocs.map(d => `
+        <div class="doc-item" style="margin-bottom:7px;">
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">${escapeHtml(d.tag)}</div>
+            <div style="font-size:11px; color:var(--muted);">${escapeHtml(d.source)} • گوگل درایو</div>
+          </div>
+          <a class="btn btn-sm btn-outline" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">مشاهده عکس ↗</a>
+        </div>`).join('') : '<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:10px 0;">هنوز عکس برگه پاتولوژی آپلود نشده است.</div>'}
+    </div>
+  `;
 }
 
 function renderPatientDetail(patientId) {
@@ -2418,11 +3071,33 @@ function renderPatientDetail(patientId) {
 
   const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
   const pFollowups = STATE.followups.filter(f => f.patientId === p.patientId || f.patientName === p.name);
-  const docs = parseDocsList(p.docs);
+  const docs = getAllPatientDocs(p, pSurgeries, pFollowups);
+  const pathoEntries = buildPatientPathologyEntries(p, pSurgeries);
+  const pathoPending = isPatientPathoPending(p);
+  const pathoReadyEntries = pathoEntries.filter(e => e.hasResult);
+  const latestPatho = pathoReadyEntries[0] || pathoEntries.find(e => e.isPending) || null;
 
   let tabHtml = '';
   if (STATE.detailTab === 'info') {
+    const quickBannerHtml = latestPatho ? `
+      <div class="patho-quick-banner ${latestPatho.isPending ? 'is-pending' : (latestPatho.hasResult ? 'is-ready' : '')}">
+        <div class="p-head" style="margin-bottom:4px;">
+          <div style="font-weight:800; font-size:13.5px; color:${latestPatho.isPending ? 'var(--warn)' : 'var(--navy)'};">
+            پاتولوژی (${escapeHtml(latestPatho.title)})
+          </div>
+          <span class="badge ${latestPatho.isPending ? 'b-warn' : 'b-success'}">${escapeHtml(latestPatho.status)}</span>
+        </div>
+        ${latestPatho.hasResult ? `<div class="patho-preview-text">${escapeHtml(latestPatho.result)}</div>` : `<div style="font-size:12.5px; color:var(--warn); margin:6px 0 9px;">جواب پاتولوژی این عمل هنوز ثبت نشده است.</div>`}
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          ${latestPatho.hasResult
+            ? `<button type="button" class="btn btn-sm btn-primary" style="flex:1;" onclick="openPathoReader('${escapeHtml(latestPatho.target)}')">مطالعه کامل پاتولوژی</button>`
+            : `<button type="button" class="btn btn-sm btn-primary" style="flex:1;" onclick="openPathoEditModal('${escapeHtml(latestPatho.target)}')">+ اسکن / ثبت جواب پاتولوژی</button>`}
+          <button type="button" class="btn btn-sm btn-outline" onclick="setDetailTab('pathology')">همه پاتولوژی‌ها</button>
+        </div>
+      </div>` : '';
+
     tabHtml = `
+      ${quickBannerHtml}
       <div class="card">
         <div class="info-row"><span class="info-k">محل ویزیت</span><span class="info-v">${escapeHtml(p.location || '-')}</span></div>
         <div class="info-row"><span class="info-k">تاریخ ویزیت اول</span><span class="info-v mono ltr">${escapeHtml(p.visitDate || '-')}</span></div>
@@ -2439,14 +3114,11 @@ function renderPatientDetail(patientId) {
         <div style="font-weight:800; color:var(--navy); font-size:13.5px; margin-bottom:6px;">شرح حال و تشخیص</div>
         <p style="margin:0 0 12px; white-space:pre-wrap; color:var(--obsidian);">${escapeHtml(p.history || 'ثبت نشده')}</p>
         ${p.findings ? `<div style="font-weight:800; color:var(--navy); font-size:13.5px; margin:12px 0 5px;">یافته‌های عمل اول</div><p style="margin:0 0 12px; white-space:pre-wrap;">${escapeHtml(p.findings)}</p>` : ''}
-        <div style="font-weight:800; color:var(--navy); font-size:13.5px; margin:12px 0 6px;">پاتولوژی عمل اول</div>
-        <div class="badges" style="margin:0 0 6px;">
-          <span class="badge ${p.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' ? 'b-warn' : (p.pathologyStatus === 'پاتو ارسال شد - جواب دارد' ? 'b-success' : 'b-gray')}">${escapeHtml(p.pathologyStatus || 'ثبت نشده')}</span>
-        </div>
-        ${p.pathologyResult ? `<div class="patho-box">${escapeHtml(p.pathologyResult)}</div>` : ''}
         ${p.cancelReason ? `<div class="cancel-box" style="margin:12px 0 8px;"><div style="font-weight:800; color:var(--danger); font-size:13px; margin-bottom:3px;">دلیل کنسلی / انصراف بیمار</div><p style="margin:0; white-space:pre-wrap; color:var(--obsidian); font-size:13px;">${escapeHtml(p.cancelReason)}</p></div>` : ''}
         ${p.notes ? `<div style="font-weight:800; color:var(--navy); font-size:13.5px; margin:12px 0 5px;">یادداشت شخصی</div><p style="margin:0; white-space:pre-wrap; color:var(--slate);">${escapeHtml(p.notes)}</p>` : ''}
       </div>`;
+  } else if (STATE.detailTab === 'pathology') {
+    tabHtml = renderPathologyTab(p, pSurgeries, docs);
   } else if (STATE.detailTab === 'surgeries') {
     tabHtml = pSurgeries.length ? `<div class="timeline">` + pSurgeries.map(s => `
       <div class="tl-item">
@@ -2467,9 +3139,12 @@ function renderPatientDetail(patientId) {
           ${s.findings ? `<div style="font-size:13px; margin-top:6px;"><strong>یافته‌ها:</strong> ${escapeHtml(s.findings)}</div>` : ''}
           ${s.pathologyStatus || s.pathologyResult ? `
             <div style="margin-top:8px;">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <strong style="font-size:12.5px; color:var(--navy);">پاتولوژی:</strong>
-                ${s.pathologyStatus ? `<span class="badge ${s.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' ? 'b-warn' : (s.pathologyStatus === 'پاتو ارسال شد - جواب دارد' ? 'b-success' : 'b-gray')}">${escapeHtml(s.pathologyStatus)}</span>` : ''}
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <strong style="font-size:12.5px; color:var(--navy);">پاتولوژی:</strong>
+                  ${s.pathologyStatus ? `<span class="badge ${s.pathologyStatus === 'پاتو ارسال شد - منتظر جواب' ? 'b-warn' : (s.pathologyStatus === 'پاتو ارسال شد - جواب دارد' ? 'b-success' : 'b-gray')}">${escapeHtml(s.pathologyStatus)}</span>` : ''}
+                </div>
+                ${s.pathologyResult ? `<button type="button" class="btn btn-sm btn-soft" style="padding:3px 8px; font-size:11.5px;" onclick="openPathoReader('surgery:${Number(s.rowNumber)}')">مطالعه کامل</button>` : ''}
               </div>
               ${s.pathologyResult ? `<div class="patho-box">${escapeHtml(s.pathologyResult)}</div>` : ''}
             </div>` : ''}
@@ -2513,13 +3188,17 @@ function renderPatientDetail(patientId) {
             </div>
             <div>
               <div style="font-weight:700; color:var(--navy); font-size:13.5px;">${escapeHtml(d.tag)}</div>
-              <div style="font-size:11.5px; color:var(--muted);">بایگانی‌شده در گوگل درایو</div>
+              <div style="font-size:11.5px; color:var(--muted);">${escapeHtml(d.source || 'گوگل درایو')}</div>
             </div>
           </div>
           <a class="btn btn-sm btn-outline" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">مشاهده ↗</a>
         </div>`).join('') : `<div class="empty-state">هنوز عکسی برای این بیمار بارگذاری نشده است.</div>`}
     `;
   }
+
+  const pathoTabIndicator = pathoPending
+    ? `<span class="tab-dot tab-dot-warn"></span>`
+    : (pathoReadyEntries.length ? `<span class="tab-dot tab-dot-ok"></span>` : '');
 
   document.getElementById('detailContent').innerHTML = `
     <div class="detail-hero">
@@ -2541,11 +3220,15 @@ function renderPatientDetail(patientId) {
         ${p.status ? `<span class="badge" style="background:rgba(255,255,255,0.18); color:#fff;">${escapeHtml(p.status)}</span>` : ''}
         <span class="badge" style="background:rgba(191,219,254,0.18); color:#DBEAFE;">اعمال: ${escapeHtml(p.surgeryCount || '0')}</span>
         <span class="badge" style="background:rgba(255,255,255,0.12); color:#E2E8F0;">فالوآپ: ${escapeHtml(p.followupCount || '0')}</span>
+        ${pathoPending
+          ? `<span class="badge" style="background:rgba(253,230,138,0.22); color:#FDE68A; cursor:pointer;" onclick="setDetailTab('pathology')">منتظر پاتولوژی</span>`
+          : (pathoReadyEntries.length ? `<span class="badge" style="background:rgba(167,243,208,0.22); color:#A7F3D0; cursor:pointer;" onclick="setDetailTab('pathology')">پاتولوژی آماده (${pathoReadyEntries.length})</span>` : '')}
       </div>
 
-      <div class="hero-actions">
+      <div class="hero-actions-4">
         <button class="hero-btn primary" onclick="openFollowupModal()">+ فالوآپ</button>
         <button class="hero-btn" onclick="openSurgeryModal()">+ عمل مجدد</button>
+        <button class="hero-btn" onclick="setDetailTab('pathology')">پاتولوژی</button>
         <button class="hero-btn" onclick="openPhotoModal('detail')">+ مدرک</button>
       </div>
       ${isPatientWaitingOR(p) ? `
@@ -2557,6 +3240,7 @@ function renderPatientDetail(patientId) {
 
     <div class="seg-tabs">
       <button class="seg-tab ${STATE.detailTab === 'info' ? 'active' : ''}" onclick="setDetailTab('info')">پرونده</button>
+      <button class="seg-tab ${STATE.detailTab === 'pathology' ? 'active' : ''}" onclick="setDetailTab('pathology')">${pathoTabIndicator}پاتولوژی${pathoReadyEntries.length ? ' (' + pathoReadyEntries.length + ')' : ''}</button>
       <button class="seg-tab ${STATE.detailTab === 'surgeries' ? 'active' : ''}" onclick="setDetailTab('surgeries')">اعمال (${pSurgeries.length})</button>
       <button class="seg-tab ${STATE.detailTab === 'followups' ? 'active' : ''}" onclick="setDetailTab('followups')">فالوآپ (${pFollowups.length})</button>
       <button class="seg-tab ${STATE.detailTab === 'docs' ? 'active' : ''}" onclick="setDetailTab('docs')">مدارک (${docs.length})</button>
@@ -3146,8 +3830,8 @@ async function toggleVoice(mode) {
     STATE.recMode = mode;
     STATE.recSeconds = 0;
 
-    const btnId = mode === 'patient' ? 'pfVoiceBtn' : (mode === 'surgery' ? 'msVoiceBtn' : 'mfVoiceBtn');
-    const timerId = mode === 'patient' ? 'pfRecTimer' : (mode === 'surgery' ? 'msRecTimer' : 'mfRecTimer');
+    const btnId = mode === 'patient' ? 'pfVoiceBtn' : (mode === 'surgery' ? 'msVoiceBtn' : (mode === 'patho' ? 'mpeVoiceBtn' : 'mfVoiceBtn'));
+    const timerId = mode === 'patient' ? 'pfRecTimer' : (mode === 'surgery' ? 'msRecTimer' : (mode === 'patho' ? 'mpeRecTimer' : 'mfRecTimer'));
     const btn = document.getElementById(btnId);
     const timerEl = document.getElementById(timerId);
 
@@ -3164,7 +3848,7 @@ async function toggleVoice(mode) {
       clearInterval(STATE.recInterval);
       stream.getTracks().forEach(t => t.stop());
       btn.classList.remove('recording');
-      btn.querySelector('span').textContent = mode === 'patient' ? 'ثبت صوتی هوشمند' : (mode === 'surgery' ? 'ثبت صوتی عمل' : 'ثبت صوتی فالوآپ');
+      btn.querySelector('span').textContent = mode === 'patient' ? 'ثبت صوتی هوشمند' : (mode === 'surgery' ? 'ثبت صوتی عمل' : (mode === 'patho' ? 'ثبت صوتی پاتولوژی' : 'ثبت صوتی فالوآپ'));
       timerEl.textContent = '';
 
       const actualMime = (STATE.audioChunks[0]?.type || mimeType || 'audio/mp4').split(';')[0];
@@ -3174,7 +3858,8 @@ async function toggleVoice(mode) {
       setLoading(true, 'در حال تحلیل صوت با هوش مصنوعی...');
       try {
         const base64 = await blobToBase64(blob);
-        const res = await apiCall('aiParseVoice', { base64, mimeType: actualMime, mode });
+        const apiMode = (mode === 'patho') ? 'followup' : mode;
+        const res = await apiCall('aiParseVoice', { base64, mimeType: actualMime, mode: apiMode });
         applyAiVoiceResult(mode, res.extracted || {});
         showToast('فیلدهای فرم از روی صدا پر شدند.', 'ok');
       } catch (err) {
@@ -3202,7 +3887,7 @@ function blobToBase64(blob) {
 }
 
 function applyAiVoiceResult(mode, ex) {
-  const trId = mode === 'patient' ? 'pfTranscript' : (mode === 'surgery' ? 'msTranscript' : 'mfTranscript');
+  const trId = mode === 'patient' ? 'pfTranscript' : (mode === 'surgery' ? 'msTranscript' : (mode === 'patho' ? 'mpeTranscript' : 'mfTranscript'));
   const trEl = document.getElementById(trId);
   if (ex.transcript) {
     trEl.textContent = 'متن شنیده‌شده: ' + ex.transcript;
@@ -3256,6 +3941,11 @@ function applyAiVoiceResult(mode, ex) {
       if (ex.pathologyStatus) setIfMatch('mf_pathoStatus', ex.pathologyStatus);
       else if (ex.pathologyResult) setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
     }
+  } else if (mode === 'patho') {
+    const txt = ex.pathologyResult || ex.examFindings || ex.transcript || '';
+    if (txt) mergePathologyText('mpe_result', txt);
+    if (ex.pathologyStatus) setIfMatch('mpe_status', ex.pathologyStatus);
+    else if (txt) setIfMatch('mpe_status', 'پاتو ارسال شد - جواب دارد');
   }
 }
 
@@ -3276,7 +3966,7 @@ function openPhotoModal(context) {
     context === 'detail' ? 'افزودن عکس و مدرک به پرونده' : 'اسکن هوشمند عکس (پاتولوژی، پرونده، کارت...)';
   document.getElementById('mpScanBtn').classList.toggle('hidden', context === 'detail');
   if (context === 'patient') document.getElementById('mp_tag').value = 'برگه پذیرش / پرونده';
-  else if (context === 'followup' || context === 'surgery') document.getElementById('mp_tag').value = 'پاتولوژی';
+  else if (context === 'followup' || context === 'surgery' || context === 'patho') document.getElementById('mp_tag').value = 'پاتولوژی';
   openModal('modalPhoto');
 }
 function openAiScanModal(context) {
@@ -3403,6 +4093,9 @@ async function uploadPhotoOnly() {
     } else if (STATE.photoContext === 'surgery' && entries.length) {
       const prev = document.getElementById('ms_docs').value.trim();
       document.getElementById('ms_docs').value = prev ? prev + '\n' + entries.join('\n') : entries.join('\n');
+    } else if (STATE.photoContext === 'patho' && entries.length) {
+      const prev = document.getElementById('mpe_docs').value.trim();
+      document.getElementById('mpe_docs').value = prev ? prev + '\n' + entries.join('\n') : entries.join('\n');
     } else {
       await syncFromServer(false);
       STATE.detailTab = 'docs';
@@ -3576,6 +4269,14 @@ async function runAiScanAndMaybeUpload() {
           document.getElementById('mf_notes').value = curN ? curN + ' | ' + ex.notes : ex.notes;
         }
       }
+    } else if (STATE.photoContext === 'patho') {
+      const pStatus = ex.suggestedPathologyStatus || ex.pathologyStatus;
+      if (mergePathologyText('mpe_result', ex.pathologyResult)) filledLabels.push('Diagnosis پاتولوژی');
+      if (pStatus) setIfMatch('mpe_status', pStatus);
+      else if (ex.pathologyResult) setIfMatch('mpe_status', 'پاتو ارسال شد - جواب دارد');
+      if (ex.notes && ex.pathologyResult && !document.getElementById('mpe_result').value.includes(ex.notes)) {
+        mergePathologyText('mpe_result', 'Note: ' + ex.notes);
+      }
     }
 
     const shouldSaveToDrive = document.getElementById('mp_saveToDrive').checked;
@@ -3601,6 +4302,9 @@ async function runAiScanAndMaybeUpload() {
         } else if (STATE.photoContext === 'surgery') {
           const prev = document.getElementById('ms_docs').value.trim();
           document.getElementById('ms_docs').value = prev ? prev + '\n' + joined : joined;
+        } else if (STATE.photoContext === 'patho') {
+          const prev = document.getElementById('mpe_docs').value.trim();
+          document.getElementById('mpe_docs').value = prev ? prev + '\n' + joined : joined;
         }
       }
     }
