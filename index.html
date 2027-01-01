@@ -1120,6 +1120,7 @@
         <h3 id="mfTitle">ثبت فالوآپ جدید</h3>
         <button class="close-x" onclick="closeModal('modalFollowup')">×</button>
       </div>
+      <input type="hidden" id="mf_rowNumber" />
       <div class="ai-studio" style="padding:11px; margin-bottom:13px;">
         <div class="ai-btns">
           <button id="mfVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('followup')">
@@ -1230,7 +1231,7 @@
         <label>یادداشت</label>
         <input id="mf_notes" type="text" />
       </div>
-      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitFollowup()">ثبت فالوآپ و همگام‌سازی پرونده</button>
+      <button id="mfSubmitBtn" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitFollowup()">ثبت فالوآپ و همگام‌سازی پرونده</button>
     </div>
   </div>
 
@@ -1242,6 +1243,7 @@
         <h3 id="msTitle">ثبت عمل مجدد (دوم به بعد)</h3>
         <button class="close-x" onclick="closeModal('modalSurgery')">×</button>
       </div>
+      <input type="hidden" id="ms_rowNumber" />
       <div class="ai-studio" style="padding:11px; margin-bottom:13px;">
         <div class="ai-btns">
           <button id="msVoiceBtn" type="button" class="ai-btn" onclick="toggleVoice('surgery')">
@@ -1313,7 +1315,7 @@
           <input id="ms_notes" type="text" />
         </div>
       </div>
-      <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitSurgery()">ثبت عمل مجدد</button>
+      <button id="msSubmitBtn" class="btn btn-primary btn-full" style="margin-top:8px;" onclick="submitSurgery()">ثبت عمل مجدد</button>
     </div>
   </div>
 
@@ -1794,7 +1796,29 @@ function isPatientPathoPending(p) {
 function isPatientOverdue(p) {
   const d = normalizeDateForCompare(p.nextFollowupDate);
   if (!d) return false;
-  if ((p.status || '').includes('ترخیص نهایی') || (p.status || '').includes('انصراف')) return false;
+  const st = String(p.status || '');
+  if (st.includes('ترخیص نهایی') || st.includes('انصراف')) return false;
+
+  const pFollowups = STATE.followups.filter(f =>
+    (p.patientId && f.patientId === p.patientId) || f.patientName === p.name
+  );
+  if (pFollowups.length) {
+    let latestFu = pFollowups[pFollowups.length - 1];
+    let maxFuDate = '';
+    pFollowups.forEach(f => {
+      const fd = normalizeDateForCompare(f.date);
+      if (fd && (!maxFuDate || fd >= maxFuDate)) {
+        maxFuDate = fd;
+        latestFu = f;
+      }
+    });
+    if (latestFu && String(latestFu.outcome || '').includes('ترخیص نهایی')) return false;
+    if (maxFuDate && maxFuDate >= d) return false;
+  }
+
+  const lastFuCol = normalizeDateForCompare(p.lastFollowupDate);
+  if (lastFuCol && lastFuCol >= d) return false;
+
   return d <= normalizeDateForCompare(todayJalaliStr());
 }
 function isPatientUrgent(p) {
@@ -2008,7 +2032,10 @@ function renderPatientDetail(patientId) {
         <div class="card" style="margin-bottom:0;">
           <div class="p-head" style="margin-bottom:4px;">
             <div style="font-weight:700; color:var(--navy);">${escapeHtml(s.procedure || 'عمل ثبت‌شده')}</div>
-            <span class="badge b-indigo">نوبت ${escapeHtml(s.surgeryOrder || '-')}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span class="badge b-indigo">نوبت ${escapeHtml(s.surgeryOrder || '-')}</span>
+              <button type="button" class="btn btn-sm btn-soft" style="padding:4px 9px; font-size:11.5px;" onclick="editSurgery(${Number(s.rowNumber)})">ویرایش</button>
+            </div>
           </div>
           <div class="p-meta" style="margin-bottom:7px;">
             <span class="mono ltr">${escapeHtml(s.date || '-')}</span>
@@ -2028,7 +2055,10 @@ function renderPatientDetail(patientId) {
         <div class="card" style="margin-bottom:0;">
           <div class="p-head" style="margin-bottom:5px;">
             <div style="font-weight:700; color:var(--navy);">${escapeHtml(f.reason || 'ویزیت فالوآپ')}</div>
-            <span class="badge b-gray mono ltr">${escapeHtml(f.date || '-')}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span class="badge b-gray mono ltr">${escapeHtml(f.date || '-')}</span>
+              <button type="button" class="btn btn-sm btn-soft" style="padding:4px 9px; font-size:11.5px;" onclick="editFollowup(${Number(f.rowNumber)})">ویرایش</button>
+            </div>
           </div>
           ${f.examFindings ? `<p style="margin:4px 0 8px; font-size:13px; white-space:pre-wrap;">${escapeHtml(f.examFindings)}</p>` : ''}
           <div class="badges" style="margin-top:6px;">
@@ -2304,10 +2334,40 @@ function onFollowupOutcomeChange() {
   }
 }
 
+function setupFollowupPathoPanel(p, isEditMode) {
+  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
+  const targetSel = document.getElementById('mf_pathoTarget');
+  let optsHtml = `<option value="first">عمل اول — ${escapeHtml(p.procedure || 'تب اصلی')}</option>`;
+  pSurgeries.forEach(s => {
+    optsHtml += `<option value="surgery:${s.rowNumber}">عمل مجدد نوبت ${escapeHtml(s.surgeryOrder || '-')} (${escapeHtml(s.date || '-')}) — ${escapeHtml(s.procedure || '')}</option>`;
+  });
+  targetSel.innerHTML = optsHtml;
+  document.getElementById('mfPathoTargetWrap').classList.toggle('hidden', pSurgeries.length === 0);
+
+  const pending = getPendingPathologyTarget(p);
+  targetSel.value = pending.value;
+  const panel = document.getElementById('mfPathoPanel');
+  const titleSpan = document.getElementById('mfPathoTitle').querySelector('span');
+  if (pending.isPending) {
+    panel.classList.add('pending-alert');
+    titleSpan.textContent = `پاتولوژی منتظر جواب (${pending.label})`;
+    document.getElementById('mf_syncPatho').checked = !isEditMode;
+    document.getElementById('mfPathoFields').classList.toggle('hidden', isEditMode);
+    setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
+  } else {
+    panel.classList.remove('pending-alert');
+    titleSpan.textContent = 'همگام‌سازی پاتولوژی با برگه عمل';
+    document.getElementById('mf_syncPatho').checked = false;
+    document.getElementById('mfPathoFields').classList.add('hidden');
+  }
+}
+
 function openFollowupModal() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
+  document.getElementById('mf_rowNumber').value = '';
   document.getElementById('mfTitle').textContent = 'ثبت فالوآپ — ' + p.name;
+  document.getElementById('mfSubmitBtn').textContent = 'ثبت فالوآپ و همگام‌سازی پرونده';
   document.getElementById('mf_date').value = todayJalaliStr();
   document.getElementById('mf_reason').value = '';
   document.getElementById('mf_exam').value = '';
@@ -2321,34 +2381,35 @@ function openFollowupModal() {
   document.getElementById('mf_pathoResult').value = '';
   document.getElementById('mfTranscript').classList.add('hidden');
 
-  // ساخت لیست انتخاب هدف پاتولوژی (عمل اول + اعمال مجدد این بیمار)
-  const pSurgeries = STATE.surgeries.filter(s => s.patientId === p.patientId || s.patientName === p.name);
-  const targetSel = document.getElementById('mf_pathoTarget');
-  let optsHtml = `<option value="first">عمل اول — ${escapeHtml(p.procedure || 'تب اصلی')}</option>`;
-  pSurgeries.forEach(s => {
-    optsHtml += `<option value="surgery:${s.rowNumber}">عمل مجدد نوبت ${escapeHtml(s.surgeryOrder || '-')} (${escapeHtml(s.date || '-')}) — ${escapeHtml(s.procedure || '')}</option>`;
-  });
-  targetSel.innerHTML = optsHtml;
-  document.getElementById('mfPathoTargetWrap').classList.toggle('hidden', pSurgeries.length === 0);
+  setupFollowupPathoPanel(p, false);
+  openModal('modalFollowup');
+}
 
-  // تشخیص خودکار پاتولوژی معوق (در انتظار جواب)
-  const pending = getPendingPathologyTarget(p);
-  targetSel.value = pending.value;
-  const panel = document.getElementById('mfPathoPanel');
-  const titleSpan = document.getElementById('mfPathoTitle').querySelector('span');
-  if (pending.isPending) {
-    panel.classList.add('pending-alert');
-    titleSpan.textContent = `پاتولوژی منتظر جواب (${pending.label})`;
-    document.getElementById('mf_syncPatho').checked = true;
-    document.getElementById('mfPathoFields').classList.remove('hidden');
-    setIfMatch('mf_pathoStatus', 'پاتو ارسال شد - جواب دارد');
-  } else {
-    panel.classList.remove('pending-alert');
-    titleSpan.textContent = 'همگام‌سازی پاتولوژی با برگه عمل';
-    document.getElementById('mf_syncPatho').checked = false;
-    document.getElementById('mfPathoFields').classList.add('hidden');
-  }
+function editFollowup(rowNumber) {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  const f = STATE.followups.find(x => Number(x.rowNumber) === Number(rowNumber));
+  if (!p || !f) return;
 
+  document.getElementById('mf_rowNumber').value = String(f.rowNumber);
+  document.getElementById('mfTitle').textContent = 'ویرایش فالوآپ — ' + p.name;
+  document.getElementById('mfSubmitBtn').textContent = 'ذخیره تغییرات فالوآپ';
+  document.getElementById('mf_date').value = f.date || '';
+  document.getElementById('mf_reason').value = '';
+  setIfMatch('mf_reason', f.reason);
+  document.getElementById('mf_exam').value = f.examFindings || '';
+  document.getElementById('mf_outcome').value = '';
+  setIfMatch('mf_outcome', f.outcome);
+  document.getElementById('mf_doctor').value = '';
+  setIfMatch('mf_doctor', f.doctor);
+  document.getElementById('mf_nextDate').value = (f.nextFollowupDate && f.nextFollowupDate !== '-') ? f.nextFollowupDate : '';
+  document.getElementById('mf_notes').value = f.notes || '';
+  document.getElementById('mf_syncStatus').value = '';
+  document.getElementById('mf_syncNextAction').value = '';
+  document.getElementById('mf_pathoStatus').value = '';
+  document.getElementById('mf_pathoResult').value = '';
+  document.getElementById('mfTranscript').classList.add('hidden');
+
+  setupFollowupPathoPanel(p, true);
   openModal('modalFollowup');
 }
 
@@ -2356,6 +2417,8 @@ async function submitFollowup() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
 
+  const rowNumberVal = document.getElementById('mf_rowNumber').value.trim();
+  const isEdit = !!rowNumberVal;
   const outcome = document.getElementById('mf_outcome').value;
   const syncStatus = document.getElementById('mf_syncStatus').value;
   const syncNextAction = document.getElementById('mf_syncNextAction').value;
@@ -2365,12 +2428,12 @@ async function submitFollowup() {
   const pathologyResult = document.getElementById('mf_pathoResult').value.trim();
   const pathologyTarget = document.getElementById('mf_pathoTarget').value || 'first';
 
-  // در ترخیص نهایی یا انصراف، اگر تاریخ جدیدی وارد نشده، تاریخ پیگیری قبلی پاک شود
   const isClosed = (outcome === 'بهبودی کامل / ترخیص نهایی') ||
                    (syncStatus === 'تکمیل درمان / ترخیص نهایی') ||
                    (syncStatus === 'انصراف بیمار');
 
   const payload = {
+    rowNumber: isEdit ? parseInt(rowNumberVal, 10) : null,
     patientId: p.patientId,
     patientName: p.name,
     date: document.getElementById('mf_date').value.trim(),
@@ -2389,24 +2452,28 @@ async function submitFollowup() {
     pathologyResult: pathologyResult
   };
 
-  setLoading(true, 'در حال ثبت فالوآپ و همگام‌سازی پرونده...');
+  setLoading(true, isEdit ? 'در حال ذخیره تغییرات فالوآپ...' : 'در حال ثبت فالوآپ و همگام‌سازی پرونده...');
   try {
-    await apiCall('addFollowup', payload);
+    const res = await apiCall('addFollowup', payload);
     closeModal('modalFollowup');
     await syncFromServer(false);
     setLoading(false);
-    const syncedParts = [];
-    if (payload.syncPathology) syncedParts.push('پاتولوژی');
-    if (payload.syncStatus) syncedParts.push('وضعیت پرونده');
-    if (payload.syncNextAction) syncedParts.push('اقدام بعدی');
-    const extra = syncedParts.length ? ` (${syncedParts.join(' و ')} همگام شد)` : '';
-    showToast('فالوآپ با موفقیت ثبت شد' + extra, 'ok');
+    if (isEdit && res.updated === false) {
+      showToast('توجه: برای فعال شدن ویرایش فالوآپ، نسخه جدید Code.gs را در Apps Script منتشر (Deploy) کنید.', 'err');
+    } else {
+      const syncedParts = [];
+      if (payload.syncPathology) syncedParts.push('پاتولوژی');
+      if (payload.syncStatus) syncedParts.push('وضعیت پرونده');
+      if (payload.syncNextAction) syncedParts.push('اقدام بعدی');
+      const extra = syncedParts.length ? ` (${syncedParts.join(' و ')} همگام شد)` : '';
+      showToast((isEdit ? 'فالوآپ با موفقیت ویرایش شد' : 'فالوآپ با موفقیت ثبت شد') + extra, 'ok');
+    }
     STATE.detailTab = 'followups';
     renderPatientDetail(p.patientId);
   } catch (err) {
     setLoading(false);
     if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
-      enqueueOffline('addFollowup', payload, 'فالوآپ: ' + p.name);
+      enqueueOffline('addFollowup', payload, (isEdit ? 'ویرایش فالوآپ: ' : 'فالوآپ: ') + p.name);
       closeModal('modalFollowup');
       showToast('در صف آفلاین ذخیره شد.', 'ok');
     }
@@ -2416,7 +2483,9 @@ async function submitFollowup() {
 function openSurgeryModal() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
+  document.getElementById('ms_rowNumber').value = '';
   document.getElementById('msTitle').textContent = 'ثبت عمل مجدد — ' + p.name;
+  document.getElementById('msSubmitBtn').textContent = 'ثبت عمل مجدد';
   document.getElementById('ms_date').value = todayJalaliStr();
   document.getElementById('ms_status').value = 'انجام شد';
   document.getElementById('ms_specialty').value = p.specialty || '';
@@ -2432,10 +2501,41 @@ function openSurgeryModal() {
   openModal('modalSurgery');
 }
 
+function editSurgery(rowNumber) {
+  const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
+  const s = STATE.surgeries.find(x => Number(x.rowNumber) === Number(rowNumber));
+  if (!p || !s) return;
+
+  document.getElementById('ms_rowNumber').value = String(s.rowNumber);
+  document.getElementById('msTitle').textContent = 'ویرایش عمل مجدد — ' + p.name;
+  document.getElementById('msSubmitBtn').textContent = 'ذخیره تغییرات عمل';
+  document.getElementById('ms_date').value = s.date || '';
+  document.getElementById('ms_status').value = '';
+  setIfMatch('ms_status', s.status);
+  document.getElementById('ms_specialty').value = '';
+  setIfMatch('ms_specialty', s.specialty);
+  document.getElementById('ms_resident').value = '';
+  setIfMatch('ms_resident', s.resident);
+  document.getElementById('ms_findings').value = s.findings || '';
+  document.getElementById('ms_pathoStatus').value = '';
+  setIfMatch('ms_pathoStatus', s.pathologyStatus);
+  document.getElementById('ms_pathoResult').value = s.pathologyResult || '';
+  document.getElementById('ms_nextStep').value = '';
+  setIfMatch('ms_nextStep', s.nextStep);
+  document.getElementById('ms_notes').value = s.notes || '';
+  document.getElementById('msTranscript').classList.add('hidden');
+  STATE.msProcedures = s.procedure ? String(s.procedure).split(/,|،/).map(x => x.trim()).filter(Boolean) : [];
+  renderProcTags('ms');
+  openModal('modalSurgery');
+}
+
 async function submitSurgery() {
   const p = STATE.patients.find(x => x.patientId === STATE.currentPatientId);
   if (!p) return;
+  const rowNumberVal = document.getElementById('ms_rowNumber').value.trim();
+  const isEdit = !!rowNumberVal;
   const payload = {
+    rowNumber: isEdit ? parseInt(rowNumberVal, 10) : null,
     patientId: p.patientId, patientName: p.name,
     date: document.getElementById('ms_date').value.trim(),
     specialty: document.getElementById('ms_specialty').value,
@@ -2448,19 +2548,19 @@ async function submitSurgery() {
     nextStep: document.getElementById('ms_nextStep').value,
     notes: document.getElementById('ms_notes').value.trim()
   };
-  setLoading(true, 'در حال ثبت عمل مجدد...');
+  setLoading(true, isEdit ? 'در حال ذخیره تغییرات عمل...' : 'در حال ثبت عمل مجدد...');
   try {
     await apiCall('addSurgery', payload);
     closeModal('modalSurgery');
     await syncFromServer(false);
     setLoading(false);
-    showToast('عمل مجدد ثبت شد و شماره نوبت خودکار محاسبه گردید.', 'ok');
+    showToast(isEdit ? 'تغییرات عمل مجدد با موفقیت ذخیره شد.' : 'عمل مجدد ثبت شد و شماره نوبت خودکار محاسبه گردید.', 'ok');
     STATE.detailTab = 'surgeries';
     renderPatientDetail(p.patientId);
   } catch (err) {
     setLoading(false);
     if (confirm('خطا در ارسال:\n' + err.message + '\n\nدر صف آفلاین ذخیره شود؟')) {
-      enqueueOffline('addSurgery', payload, 'عمل مجدد: ' + p.name);
+      enqueueOffline('addSurgery', payload, (isEdit ? 'ویرایش عمل: ' : 'عمل مجدد: ') + p.name);
       closeModal('modalSurgery');
       showToast('در صف آفلاین ذخیره شد.', 'ok');
     }
